@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/theme/worker_notice.dart';
 import '../../../core/theme/worker_theme.dart';
+import '../../worker_emergency/presentation/worker_emergency_screen.dart';
 import '../../worker_reports/domain/worker_report_repository.dart';
 import '../../worker_reports/presentation/worker_report_screen.dart';
 import '../../worker_shifts/domain/worker_shift_repository.dart';
@@ -234,6 +235,7 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
         }
       },
       child: Scaffold(
+        floatingActionButton: const WorkerEmergencyButton(),
         appBar: AppBar(
           leading: showingShift ? BackButton(onPressed: () => select(0)) : null,
           toolbarHeight: 28 + MediaQuery.textScalerOf(context).scale(48),
@@ -318,7 +320,12 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                       child: ListView(
                         key: PageStorageKey(_destination),
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                        padding: const EdgeInsets.fromLTRB(
+                          20,
+                          20,
+                          20,
+                          WorkerEmergencyButton.scrollClearance,
+                        ),
                         children: [
                           if (state.loading) ...[
                             const LinearProgressIndicator(

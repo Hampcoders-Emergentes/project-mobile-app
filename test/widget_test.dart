@@ -438,6 +438,23 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));
 
+      final emergencyButton = find.widgetWithText(
+        FloatingActionButton,
+        'Emergencia',
+      );
+      await tester.tap(emergencyButton);
+      await tester.pumpAndSettle();
+      expect(find.text('No toques a la persona'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('2. Pide ayuda'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(emergencyButton, findsOneWidget);
+
       await tester.pumpWidget(const SizedBox());
       auth.session = _worker;
       await tester.pumpWidget(app);

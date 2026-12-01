@@ -125,35 +125,43 @@ class _WorkerEquipmentSectionState extends State<WorkerEquipmentSection> {
                 side: BorderSide(color: theme.colorScheme.outlineVariant),
               ),
               clipBehavior: Clip.antiAlias,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        area.name,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+              child: Stack(
+                fit: StackFit.passthrough,
+                children: [
+                  if (area.name.trim().toLowerCase() == 'cocina demo')
+                    const Positioned.fill(child: _DemoKitchenBackground()),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            area.name,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: theme.colorScheme.onSurface,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
-                      ),
+                        if (equipment.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 8),
+                            child: Text('Sin equipos registrados'),
+                          ),
+                        for (final item in equipment) ...[
+                          const Divider(height: 14),
+                          _equipmentTile(
+                            item,
+                            hasAlert: active.contains(item.id),
+                            isCritical: critical.contains(item.id),
+                          ),
+                        ],
+                      ],
                     ),
-                    if (equipment.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 8),
-                        child: Text('Sin equipos registrados'),
-                      ),
-                    for (final item in equipment) ...[
-                      const Divider(height: 14),
-                      _equipmentTile(
-                        item,
-                        hasAlert: active.contains(item.id),
-                        isCritical: critical.contains(item.id),
-                      ),
-                    ],
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -185,6 +193,45 @@ class _WorkerEquipmentSectionState extends State<WorkerEquipmentSection> {
             : const Text('Reportar anomalía'),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => widget.onReport(item.id),
+      ),
+    );
+  }
+}
+
+class _DemoKitchenBackground extends StatelessWidget {
+  const _DemoKitchenBackground();
+
+  static const _photoUrl =
+      'https://equipexitos.com/wp-content/uploads/2026/08/%C2%BFQue-freidora-industrial-comprar-en-Bolivia-Gas-o-electrica-y-que-capacidad-necesita-tu-negocio.png';
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = Theme.of(context).colorScheme.surface;
+    return IgnorePointer(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.network(
+            _photoUrl,
+            fit: BoxFit.cover,
+            alignment: Alignment.centerRight,
+            excludeFromSemantics: true,
+            webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  surface.withValues(alpha: 0.96),
+                  surface.withValues(alpha: 0.82),
+                  surface.withValues(alpha: 0.61),
+                ],
+                stops: const [0, 0.48, 1],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

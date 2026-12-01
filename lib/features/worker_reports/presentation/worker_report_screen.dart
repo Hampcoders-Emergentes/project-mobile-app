@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/domain/app_failure.dart';
 import '../../../core/theme/worker_notice.dart';
+import '../../worker_emergency/presentation/worker_emergency_screen.dart';
 import '../../worker_monitoring/domain/worker_monitoring_repository.dart';
 import '../domain/worker_report_repository.dart';
 
@@ -110,6 +111,7 @@ class _WorkerReportScreenState extends State<WorkerReportScreen> {
         }
       },
       child: Scaffold(
+        floatingActionButton: const WorkerEmergencyButton(),
         appBar: AppBar(title: const Text('Reportar anomalía')),
         body: SafeArea(
           child: Center(
@@ -117,7 +119,12 @@ class _WorkerReportScreenState extends State<WorkerReportScreen> {
               constraints: const BoxConstraints(maxWidth: 560),
               child: ListView(
                 key: ValueKey(receipt == null ? _step : 'report-receipt'),
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                padding: const EdgeInsets.fromLTRB(
+                  20,
+                  20,
+                  20,
+                  WorkerEmergencyButton.scrollClearance,
+                ),
                 children: [
                   ?widget.statusNotices,
                   if (receipt == null) ...[

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/theme/worker_notice.dart';
 import '../../../core/theme/worker_theme.dart';
+import '../../worker_emergency/presentation/worker_emergency_screen.dart';
 import 'worker_auth_controller.dart';
 
 class WorkerLoginScreen extends StatefulWidget {
@@ -41,13 +42,19 @@ class _WorkerLoginScreenState extends State<WorkerLoginScreen> {
     final state = context.watch<WorkerAuthController>().state;
     final enabled = !state.busy && !state.needsStorageCleanup;
     final theme = Theme.of(context);
+    final horizontalPadding = MediaQuery.sizeOf(context).width < 360
+        ? 12.0
+        : 20.0;
     return Scaffold(
+      floatingActionButton: const WorkerEmergencyButton(),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: MediaQuery.sizeOf(context).width < 360 ? 12 : 20,
-              vertical: 24,
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              24,
+              horizontalPadding,
+              WorkerEmergencyButton.scrollClearance,
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 432),
