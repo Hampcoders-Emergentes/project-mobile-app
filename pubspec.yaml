@@ -66,6 +66,7 @@ flutter:
   assets:
     - assets/audio/critical-leakage.wav
     - assets/brand/electrolink-mark.png
+    - assets/fonts/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

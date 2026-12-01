@@ -9,10 +9,13 @@ final class HttpWorkerMonitoringRepository
     implements WorkerMonitoringRepository {
   const HttpWorkerMonitoringRepository(
     this._authorizedGet, {
+    required Future<Response<Object?>> Function(String path) authorizedPost,
     Stream<WorkerAlertsEvent> Function()? alertChanges,
-  }) : _alertChanges = alertChanges;
+  }) : _authorizedPost = authorizedPost,
+       _alertChanges = alertChanges;
 
   final Future<Response<Object?>> Function(String path) _authorizedGet;
+  final Future<Response<Object?>> Function(String path) _authorizedPost;
   final Stream<WorkerAlertsEvent> Function()? _alertChanges;
 
   @override
@@ -47,6 +50,19 @@ final class HttpWorkerMonitoringRepository
   Future<ActiveWorkerAlerts> loadActiveAlerts(String storeId) =>
       _read(storeId, 'alerts/active', activeWorkerAlertsFromJson);
 
+  @override
+  Future<bool> acknowledgeAlert(String alertId) async {
+    try {
+      await _authorizedPost(
+        '/api/v1/workers/me/alerts/${Uri.encodeComponent(alertId)}/acknowledge',
+      );
+      return true;
+    } on DioException catch (error) {
+      if (error.response?.statusCode case 404 || 409) return false;
+      throw _failure(error);
+    }
+  }
+
   Future<T> _read<T>(
     String storeId,
     String path,
@@ -60,15 +76,18 @@ final class HttpWorkerMonitoringRepository
       }
       return parse(payload);
     } on DioException catch (error) {
-      throw AppFailure(switch (error.response?.statusCode) {
+      throw _failure(error);
+    } on FormatException {
+      throw const AppFailure(FailureKind.unavailable);
+    }
+  }
+
+  AppFailure _failure(DioException error) =>
+      AppFailure(switch (error.response?.statusCode) {
         401 => FailureKind.sessionExpired,
         403 => FailureKind.accountInactive,
         429 => FailureKind.rateLimited,
         null => FailureKind.connection,
         _ => FailureKind.unavailable,
       });
-    } on FormatException {
-      throw const AppFailure(FailureKind.unavailable);
-    }
-  }
 }

@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app_electrolink/core/domain/app_failure.dart';
+import 'package:mobile_app_electrolink/core/widgets/glass_nav_bar.dart';
+import 'package:mobile_app_electrolink/core/widgets/loading_button.dart';
+import 'package:mobile_app_electrolink/features/worker_auth/presentation/splash_page.dart';
 import 'package:mobile_app_electrolink/features/worker_auth/domain/worker_auth_repository.dart';
 import 'package:mobile_app_electrolink/features/worker_monitoring/domain/worker_leakage_audio.dart';
 import 'package:mobile_app_electrolink/features/worker_monitoring/domain/worker_monitoring_repository.dart';
@@ -12,11 +15,102 @@ import 'package:mobile_app_electrolink/features/worker_shifts/domain/worker_shif
 import 'package:mobile_app_electrolink/main.dart';
 
 void main() {
+  testWidgets(
+    'All redesigned destinations remain usable at 360 points with large text',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await tester.pumpElectroLink(
+        ElectroLinkApp(
+          auth: _Auth()..session = _worker,
+          monitoring: _Monitoring(),
+          reports: _Reports(),
+          shifts: _shifts,
+        ),
+      );
+      expect(find.text('Fuga eléctrica crítica'), findsOneWidget);
+      for (final (icon, heading) in [
+        (Icons.inventory_2_outlined, 'Áreas y equipos'),
+        (Icons.cleaning_services_outlined, 'Áreas del local'),
+        (Icons.menu_rounded, _worker.fullName),
+      ]) {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(GlassNavBar),
+            matching: find.byIcon(icon),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text(heading),
+          140,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets('Opening an alert only confirms it on explicit request', (
+    tester,
+  ) async {
+    final monitoring = _Monitoring();
+    await tester.pumpElectroLink(
+      ElectroLinkApp(
+        auth: _Auth()..session = _worker,
+        monitoring: monitoring,
+        reports: _Reports(),
+        shifts: _shifts,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final card = find.text('Fuga eléctrica · Crítica');
+    await tester.scrollUntilVisible(
+      card,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    expect(find.text('Detalle de alerta'), findsOneWidget);
+    expect(find.textContaining('Área: Cocina'), findsOneWidget);
+    expect(monitoring.acknowledgedId, isNull);
+
+    final confirm = find.text('Confirmar que la vi');
+    await tester.scrollUntilVisible(
+      confirm.hitTestable(),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(monitoring.acknowledgedId, 'alert-test');
+    final active = find.text(
+      'La alerta sigue activa hasta que el encargado la resuelva.',
+    );
+    await tester.scrollUntilVisible(
+      active,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining('Estado: Reconocida'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Fuga eléctrica · Crítica'), findsOneWidget);
+    expect(monitoring.emptyAlerts, isFalse);
+  });
+
   testWidgets('Worker can register a handover and return to alerts', (
     tester,
   ) async {
     final shifts = _Shifts();
-    await tester.pumpWidget(
+    await tester.pumpElectroLink(
       ElectroLinkApp(
         auth: _Auth()..session = _worker,
         monitoring: _Monitoring()..emptyAlerts = true,
@@ -58,7 +152,7 @@ void main() {
     final monitoring = _Monitoring()
       ..changes = changes.stream
       ..emptyAlerts = true;
-    await tester.pumpWidget(
+    await tester.pumpElectroLink(
       ElectroLinkApp(
         auth: auth,
         monitoring: monitoring,
@@ -106,7 +200,7 @@ void main() {
     final monitoring = _Monitoring()
       ..changes = changes.stream
       ..emptyAlerts = true;
-    await tester.pumpWidget(
+    await tester.pumpElectroLink(
       ElectroLinkApp(
         auth: _Auth()..session = _worker,
         monitoring: monitoring,
@@ -247,7 +341,8 @@ void main() {
   testWidgets(
     'Worker signs in, sees the assigned store and restores the session',
     (tester) async {
-      final auth = _Auth();
+      final signIn = Completer<void>();
+      final auth = _Auth()..signInGate = signIn.future;
       final monitoring = _Monitoring();
       final app = ElectroLinkApp(
         auth: auth,
@@ -255,21 +350,56 @@ void main() {
         reports: _Reports(),
         shifts: _shifts,
       );
-      await tester.pumpWidget(app);
+      await tester.pumpElectroLink(app);
       await tester.pumpAndSettle();
 
       expect(find.text('DNI'), findsOneWidget);
       expect(find.text('PIN'), findsOneWidget);
+      final loginButton = find.descendant(
+        of: find.byType(LoadingButton),
+        matching: find.byType(TextButton),
+      );
+      expect(tester.widget<TextButton>(loginButton).onPressed, isNull);
       await tester.enterText(find.byType(TextFormField).at(0), '01234567');
       await tester.enterText(find.byType(TextFormField).at(1), '0527');
-      await tester.tap(find.text('Iniciar sesión'));
+      await tester.pump();
+      expect(tester.widget<TextButton>(loginButton).onPressed, isNotNull);
+      await tester.tap(find.text('Ingresar'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(tester.widget<TextButton>(loginButton).onPressed, isNull);
+      expect(tester.getSize(loginButton).width, 56);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(GlassNavBar), findsNothing);
+
+      signIn.complete();
+      await tester.pump();
+      final entrance = find.byWidgetPredicate(
+        (widget) =>
+            widget is TweenAnimationBuilder<double> &&
+            widget.duration == const Duration(milliseconds: 220),
+      );
+      expect(entrance, findsOneWidget);
       await tester.pumpAndSettle();
+      expect(
+        tester.widget<GlassNavBar>(find.byType(GlassNavBar)).items,
+        hasLength(5),
+      );
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      final navigation = find.byType(GlassNavBar);
+      final list = find.byType(ListView).first;
+      await tester.drag(list, const Offset(0, -140));
+      await tester.pumpAndSettle();
+      expect(tester.widget<GlassNavBar>(navigation).compact, isTrue);
+      await tester.drag(list, const Offset(0, 140));
+      await tester.pumpAndSettle();
+      expect(tester.widget<GlassNavBar>(navigation).compact, isFalse);
 
       expect(auth.input, ('01234567', '0527'));
       expect(monitoring.storeId, 'store-worker');
       expect(find.text('Local Demo'), findsOneWidget);
       expect(find.text('Fuga eléctrica crítica'), findsOneWidget);
-      expect(find.text('Freidora 1'), findsWidgets);
+      expect(find.textContaining('Freidora 1'), findsWidgets);
       expect(
         find.text('Aléjate de Freidora 1 y avisa al encargado.'),
         findsOneWidget,
@@ -285,14 +415,14 @@ void main() {
       );
 
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(app);
+      await tester.pumpElectroLink(app);
       await tester.pumpAndSettle();
       expect(find.text('Local Demo'), findsOneWidget);
       expect(auth.signIns, 1);
 
       await tester.tap(find.byTooltip('Cerrar sesión'));
       await tester.pumpAndSettle();
-      expect(find.text('Iniciar sesión'), findsOneWidget);
+      expect(find.text('Ingresar'), findsOneWidget);
       expect(auth.session, isNull);
     },
   );
@@ -302,7 +432,7 @@ void main() {
   ) async {
     final auth = _Auth()..session = _worker;
     final monitoring = _Monitoring()..failAlerts = true;
-    await tester.pumpWidget(
+    await tester.pumpElectroLink(
       ElectroLinkApp(
         auth: auth,
         monitoring: monitoring,
@@ -331,7 +461,7 @@ void main() {
   ) async {
     final monitor = _Monitoring()..emptyAlerts = true;
     final reports = _Reports();
-    await tester.pumpWidget(
+    await tester.pumpElectroLink(
       ElectroLinkApp(
         auth: _Auth()..session = _worker,
         monitoring: monitor,
@@ -340,7 +470,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Equipos'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlassNavBar),
+        matching: find.byIcon(Icons.inventory_2_outlined),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'horno');
     await tester.pumpAndSettle();
@@ -379,7 +514,7 @@ void main() {
     tester,
   ) async {
     final reports = _Reports();
-    await tester.pumpWidget(
+    await tester.pumpElectroLink(
       ElectroLinkApp(
         auth: _Auth()..session = _worker,
         monitoring: _Monitoring()..emptyAlerts = true,
@@ -388,7 +523,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Reportar'));
+    await tester.tap(find.byIcon(Icons.send_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Paso 1 de 3'), findsOneWidget);
     await tester.tap(find.text('Freidora 1'));
@@ -425,10 +560,10 @@ void main() {
         reports: _Reports(),
         shifts: _shifts,
       );
-      await tester.pumpWidget(app);
+      await tester.pumpElectroLink(app);
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Iniciar sesión'),
+        find.text('Ingresar'),
         180,
         scrollable: find.byType(Scrollable).first,
       );
@@ -457,10 +592,15 @@ void main() {
 
       await tester.pumpWidget(const SizedBox());
       auth.session = _worker;
-      await tester.pumpWidget(app);
+      await tester.pumpElectroLink(app);
       await tester.pumpAndSettle();
       expect(find.text('Fuga eléctrica crítica'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.cleaning_services_outlined));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(GlassNavBar),
+          matching: find.byIcon(Icons.cleaning_services_outlined),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Seguridad para limpieza sin verificar.'),
@@ -473,7 +613,12 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Cocina'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.inventory_2_outlined));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(GlassNavBar),
+          matching: find.byIcon(Icons.inventory_2_outlined),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Freidora 1'),
@@ -499,7 +644,11 @@ void main() {
         180,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(observation);
+      await Scrollable.ensureVisible(
+        tester.element(observation),
+        alignment: 0.45,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(observation);
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
@@ -564,10 +713,22 @@ const _worker = WorkerSession(
   storeId: 'store-worker',
 );
 
+extension on WidgetTester {
+  Future<void> pumpElectroLink(ElectroLinkApp app) async {
+    await pumpWidget(app);
+    expect(find.byType(SplashPage), findsOneWidget);
+    await pumpAndSettle();
+    await pump(const Duration(milliseconds: 400));
+    await pumpAndSettle();
+    expect(find.byType(SplashPage), findsNothing);
+  }
+}
+
 class _Auth implements WorkerAuthRepository {
   WorkerSession? session;
   (String, String)? input;
   int signIns = 0;
+  Future<void>? signInGate;
 
   @override
   Future<WorkerSession?> restore() async => session;
@@ -576,6 +737,7 @@ class _Auth implements WorkerAuthRepository {
   Future<WorkerSession> signIn(String dni, String pin) async {
     input = (dni, pin);
     signIns++;
+    await signInGate;
     return session = _worker;
   }
 
@@ -608,6 +770,13 @@ class _Monitoring implements WorkerMonitoringRepository {
   Stream<WorkerAlertsEvent>? changes;
   int snapshotSequence = 1;
   int alertReads = 0;
+  String? acknowledgedId;
+
+  @override
+  Future<bool> acknowledgeAlert(String alertId) async {
+    acknowledgedId = alertId;
+    return true;
+  }
 
   @override
   Stream<WorkerAlertsEvent>? watchAlertChanges() => changes;
@@ -642,10 +811,14 @@ class _Monitoring implements WorkerMonitoringRepository {
         latestSequence: snapshotSequence,
       );
     }
-    return const ActiveWorkerAlerts(
+    return ActiveWorkerAlerts(
       hasCriticalLeakage: true,
       items: [
         WorkerAlert(
+          id: 'alert-test',
+          status: acknowledgedId == null
+              ? AlertStatus.open
+              : AlertStatus.acknowledged,
           equipmentId: 'equipment-1',
           kind: AlertKind.leakage,
           isCritical: true,

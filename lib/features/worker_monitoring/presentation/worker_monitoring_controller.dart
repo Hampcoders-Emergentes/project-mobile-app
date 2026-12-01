@@ -78,6 +78,14 @@ final class WorkerMonitoringController extends Cubit<WorkerMonitoringState> {
     connection: connection,
   ));
 
+  Future<bool> acknowledgeAlert(String id) async {
+    final acknowledged = await _repository.acknowledgeAlert(id);
+    // Let earlier reads finish before asking for the post-confirmation snapshot.
+    await _alertRead;
+    await _refreshAlerts(queueIfBusy: true);
+    return acknowledged;
+  }
+
   Future<void> refresh() async {
     if (isClosed || state.loading) return;
     emit((

@@ -88,12 +88,12 @@ final class HttpWorkerAuthRepository implements WorkerAuthRepository {
 
   Future<Response<Object?>> authorizedPost(
     String path,
-    Map<String, Object?> body,
+    Map<String, Object?>? body,
   ) => bindAuthorizedPost()(path, body);
 
   Future<Response<Object?>> Function(
     String path,
-    Map<String, Object?> body, {
+    Map<String, Object?>? body, {
     Map<String, String>? headers,
   })
   bindAuthorizedPost() {

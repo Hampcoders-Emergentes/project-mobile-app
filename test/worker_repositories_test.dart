@@ -254,36 +254,46 @@ void main() {
   test(
     'Monitoring maps the worker alert and rejects a different store',
     () async {
-      final monitoring = HttpWorkerMonitoringRepository((path) async {
-        expect(path, '/api/v1/workers/me/alerts/active');
-        return Response<Object?>(
-          requestOptions: RequestOptions(path: path),
-          data: {
-            'storeId': 'store-1',
-            'hasCriticalLeakage': true,
-            'items': [
-              {
-                'id': 'alert-leakage',
-                'equipmentId': 'equipment-1',
-                'anomalyType': 'CURRENT_LEAKAGE',
-                'severity': 'CRITICAL',
-                'isCriticalLeakage': true,
-                'source': 'TELEMETRY',
-                'status': 'OPEN',
-                'capturedAtUtc': '2026-11-30T17:15:28Z',
-                'lastDetectedAtUtc': '2026-11-30T17:16:08Z',
-                'repeatCount': 5,
-              },
-              {
-                'equipmentId': 'equipment-1',
-                'anomalyType': 'OVERVOLTAGE',
-                'severity': 'NON_CRITICAL',
-                'isCriticalLeakage': false,
-              },
-            ],
-          },
-        );
-      });
+      final monitoring = HttpWorkerMonitoringRepository(
+        (path) async {
+          expect(path, '/api/v1/workers/me/alerts/active');
+          return Response<Object?>(
+            requestOptions: RequestOptions(path: path),
+            data: {
+              'storeId': 'store-1',
+              'hasCriticalLeakage': true,
+              'items': [
+                {
+                  'id': 'alert-leakage',
+                  'equipmentId': 'equipment-1',
+                  'anomalyType': 'CURRENT_LEAKAGE',
+                  'severity': 'CRITICAL',
+                  'isCriticalLeakage': true,
+                  'source': 'TELEMETRY',
+                  'status': 'OPEN',
+                  'capturedAtUtc': '2026-11-30T17:15:28Z',
+                  'lastDetectedAtUtc': '2026-11-30T17:16:08Z',
+                  'repeatCount': 5,
+                },
+                {
+                  'equipmentId': 'equipment-1',
+                  'anomalyType': 'OVERVOLTAGE',
+                  'severity': 'NON_CRITICAL',
+                  'isCriticalLeakage': false,
+                },
+              ],
+            },
+          );
+        },
+        authorizedPost: (path) async {
+          expect(path, '/api/v1/workers/me/alerts/alert-leakage/acknowledge');
+          return Response<Object?>(
+            requestOptions: RequestOptions(path: path),
+            statusCode: 200,
+          );
+        },
+      );
+      expect(await monitoring.acknowledgeAlert('alert-leakage'), isTrue);
 
       final alerts = await monitoring.loadActiveAlerts('store-1');
       expect(alerts.hasCriticalLeakage, isTrue);

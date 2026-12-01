@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'core/theme/worker_theme.dart';
 import 'features/worker_auth/data/http_worker_auth_repository.dart';
 import 'features/worker_auth/domain/worker_auth_repository.dart';
+import 'features/worker_auth/presentation/splash_page.dart';
 import 'features/worker_auth/presentation/worker_auth_controller.dart';
 import 'features/worker_auth/presentation/worker_login_screen.dart';
 import 'features/worker_monitoring/data/asset_worker_leakage_audio.dart';
@@ -42,6 +43,7 @@ void main() {
       auth: auth,
       monitoring: HttpWorkerMonitoringRepository(
         auth.authorizedGet,
+        authorizedPost: (path) => auth.authorizedPost(path, null),
         alertChanges: () =>
             WorkerAlertsHub(alertsHubUrl, auth.bindAccessToken()).watch(),
       ),
@@ -77,29 +79,50 @@ class ElectroLinkApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      lazy: false,
       create: (_) => WorkerAuthController(auth)..restore(),
       child: MaterialApp(
         title: 'ElectroLink · Operaciones',
         debugShowCheckedModeBanner: false,
         theme: WorkerTheme.light,
-        home: BlocBuilder<WorkerAuthController, WorkerAuthState>(
-          builder: (context, state) {
-            final session = state.session;
-            if (session == null) return const WorkerLoginScreen();
+        home: SplashPage(
+          destination: BlocBuilder<WorkerAuthController, WorkerAuthState>(
+            builder: (context, state) {
+              final session = state.session;
+              if (session == null) return const WorkerLoginScreen();
 
-            return BlocProvider(
-              key: ObjectKey(session),
-              create: (_) =>
-                  WorkerMonitoringController(monitoring, session.storeId)
-                    ..initialize(),
-              child: _WorkerRoutes(
-                worker: session,
-                reports: reports,
-                shifts: shifts,
-                createLeakageAudio: createLeakageAudio,
-              ),
-            );
-          },
+              final dashboard = BlocProvider<WorkerMonitoringController>(
+                create: (_) =>
+                    WorkerMonitoringController(monitoring, session.storeId)
+                      ..initialize(),
+                child: _WorkerRoutes(
+                  worker: session,
+                  reports: reports,
+                  shifts: shifts,
+                  createLeakageAudio: createLeakageAudio,
+                ),
+              );
+              return TweenAnimationBuilder<double>(
+                key: ObjectKey(session),
+                tween: Tween(
+                  begin: state.signedInInteractively ? 0 : 1,
+                  end: 1,
+                ),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                child: dashboard,
+                builder: (context, progress, child) => Opacity(
+                  opacity: 0.84 + 0.16 * progress,
+                  child: Transform.translate(
+                    offset: Offset(0, 12 * (1 - progress)),
+                    child: child,
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

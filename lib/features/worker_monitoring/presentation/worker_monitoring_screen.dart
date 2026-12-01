@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/domain/app_failure.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/worker_notice.dart';
 import '../../../core/theme/worker_theme.dart';
+import '../../../core/widgets/glass_nav_bar.dart';
+import '../../../core/widgets/worker_visuals.dart';
 import '../../worker_emergency/presentation/worker_emergency_screen.dart';
 import '../../worker_reports/domain/worker_report_repository.dart';
 import '../../worker_reports/presentation/worker_report_screen.dart';
@@ -42,6 +46,7 @@ class WorkerMonitoringScreen extends StatefulWidget {
 }
 
 class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
+  bool _compactNav = false;
   late final AppLifecycleListener _lifecycle;
   WorkerLeakageAlarm? _alarm;
   late bool _foreground;
@@ -100,6 +105,7 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
           ? 'La última consulta registró una fuga. $instruction'
           : instruction,
       tone: WorkerNoticeTone.critical,
+      prominent: true,
       live: true,
       action: action,
     );
@@ -196,6 +202,7 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
         ? 'Entrega de turno'
         : _destinations[selectedTab].label;
     final theme = Theme.of(context);
+    final tokens = ElectroTokens.of(context);
 
     void select(int destination) {
       FocusManager.instance.primaryFocus?.unfocus();
@@ -235,8 +242,23 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
         }
       },
       child: Scaffold(
-        floatingActionButton: const WorkerEmergencyButton(),
+        extendBody: !wide,
+        floatingActionButton: WorkerEmergencyButton(
+          critical:
+              !liveDisconnected &&
+              state.alerts.failure == null &&
+              (state.alerts.data?.hasCriticalLeakage == true ||
+                  state.alerts.data?.items.any((alert) => alert.isCritical) ==
+                      true),
+        ),
         appBar: AppBar(
+          flexibleSpace: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppColors.darkNavy, AppColors.headerTint],
+              ),
+            ),
+          ),
           leading: showingShift ? BackButton(onPressed: () => select(0)) : null,
           toolbarHeight: 28 + MediaQuery.textScalerOf(context).scale(48),
           title: Column(
@@ -248,7 +270,7 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  color: Colors.white,
+                  color: theme.colorScheme.onPrimary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -260,7 +282,7 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: WorkerTheme.paleBlue,
+                    color: AppColors.lightBlueText,
                   ),
                 ),
               ),
@@ -281,171 +303,261 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
         ),
         bottomNavigationBar: wide
             ? null
-            : NavigationBar(
-                selectedIndex: selectedTab,
-                onDestinationSelected: select,
-                labelBehavior: MediaQuery.textScalerOf(context).scale(14) > 18
-                    ? NavigationDestinationLabelBehavior.onlyShowSelected
-                    : NavigationDestinationLabelBehavior.alwaysShow,
-                destinations: _destinations,
+            : GlassNavBar(
+                index: selectedTab,
+                compact: _compactNav,
+                onChanged: select,
+                items: _destinations,
+                featuredIndex: 2,
               ),
-        body: SafeArea(
-          bottom: wide,
-          child: Row(
-            children: [
-              if (wide) ...[
-                NavigationRail(
-                  selectedIndex: selectedTab,
-                  onDestinationSelected: select,
-                  labelType: NavigationRailLabelType.all,
-                  indicatorColor: theme.colorScheme.primaryContainer,
-                  scrollable: true,
-                  destinations: [
-                    for (final entry in _destinations)
-                      NavigationRailDestination(
-                        icon: entry.icon,
-                        selectedIcon: entry.selectedIcon,
-                        label: Text(entry.label),
-                      ),
-                  ],
+        body: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomRight,
+              colors: [
+                theme.scaffoldBackgroundColor,
+                Color.alphaBlend(
+                  theme.colorScheme.primaryContainer.withValues(alpha: 0.38),
+                  theme.scaffoldBackgroundColor,
                 ),
-                const VerticalDivider(width: 1),
               ],
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: controller.refresh,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 640),
-                      child: ListView(
-                        key: PageStorageKey(_destination),
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(
-                          20,
-                          20,
-                          20,
-                          WorkerEmergencyButton.scrollClearance,
+            ),
+          ),
+          child: SafeArea(
+            bottom: wide,
+            child: Row(
+              children: [
+                if (wide) ...[
+                  NavigationRail(
+                    selectedIndex: selectedTab,
+                    onDestinationSelected: select,
+                    labelType: NavigationRailLabelType.all,
+                    indicatorColor: theme.colorScheme.primaryContainer,
+                    scrollable: true,
+                    destinations: [
+                      for (final entry in _destinations)
+                        NavigationRailDestination(
+                          icon: entry.icon,
+                          selectedIcon: entry.selectedIcon,
+                          label: Text(entry.label),
                         ),
-                        children: [
-                          if (state.loading) ...[
-                            const LinearProgressIndicator(
-                              semanticsLabel: 'Actualizando datos',
+                    ],
+                  ),
+                  const VerticalDivider(width: 1),
+                ],
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: controller.refresh,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        child: NotificationListener<UserScrollNotification>(
+                          onNotification: (notification) {
+                            if (wide || notification.depth != 0) return false;
+                            final compact = switch (notification.direction) {
+                              ScrollDirection.reverse => true,
+                              ScrollDirection.forward => false,
+                              ScrollDirection.idle => _compactNav,
+                            };
+                            if (compact != _compactNav) {
+                              setState(() => _compactNav = compact);
+                            }
+                            return false;
+                          },
+                          child: ListView(
+                            key: PageStorageKey(_destination),
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(
+                              tokens.spacing,
+                              tokens.spacing,
+                              tokens.spacing,
+                              WorkerEmergencyButton.scrollClearance +
+                                  (wide
+                                      ? 0
+                                      : GlassNavBar.height +
+                                            MediaQuery.paddingOf(
+                                              context,
+                                            ).bottom),
                             ),
-                            const SizedBox(height: 16),
-                          ],
-                          ..._statusNotices(state, equipmentNames),
-                          if (_destination == 0) ...[
-                            WorkerAlertsSection(
-                              result: state.alerts,
-                              equipmentNames: equipmentNames,
-                              loading: state.loading,
-                              onRefresh: controller.refresh,
-                              liveDisconnected: liveDisconnected,
-                            ),
-                            const SizedBox(height: 20),
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                '¿Qué vas a hacer?',
-                                style: theme.textTheme.titleLarge,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            const WorkerNotice(
-                              icon: Icons.health_and_safety_outlined,
-                              title: 'Seguridad para limpieza sin verificar.',
-                              message:
-                                  'Consulta al encargado antes de limpiar.',
-                            ),
-                            const SizedBox(height: 8),
-                            _WorkerAction(
-                              icon: Icons.cleaning_services_outlined,
-                              title: 'Voy a limpiar',
-                              subtitle: 'Consulta las áreas de tu local',
-                              onTap: () => select(3),
-                            ),
-                            const SizedBox(height: 8),
-                            _WorkerAction(
-                              icon: Icons.assignment_outlined,
-                              title: 'Terminar mi turno',
-                              subtitle: 'Deja una nota para quien sigue',
-                              onTap: () => select(_shiftDestination),
-                            ),
-                          ] else if (_destination == 1)
-                            WorkerEquipmentSection(
-                              result: state.layout,
-                              loading: state.loading,
-                              onRefresh: controller.refresh,
-                              alerts: state.alerts.data?.items ?? const [],
-                              alertsMayBeStale:
-                                  liveDisconnected ||
-                                  state.alerts.failure != null,
-                              onReport: (equipmentId) =>
-                                  _report(layout!, equipmentId: equipmentId),
-                            )
-                          else if (_destination == 3) ...[
-                            const WorkerNotice(
-                              icon: Icons.health_and_safety_outlined,
-                              title: 'Seguridad para limpieza sin verificar.',
-                              message:
-                                  'Consulta al encargado antes de limpiar.',
-                              tone: WorkerNoticeTone.caution,
-                            ),
-                            if (layout != null && layout.areas.isNotEmpty) ...[
-                              const SizedBox(height: 20),
-                              Text(
-                                'Áreas del local',
-                                style: theme.textTheme.titleLarge,
-                              ),
-                              const SizedBox(height: 10),
-                              for (final area in layout.areas)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: WorkerNotice(
-                                    icon: Icons.room_outlined,
-                                    title: area.name,
-                                    message: 'Seguridad sin verificar',
-                                  ),
+                            children: [
+                              if (state.loading &&
+                                  ((_destination == 0 &&
+                                          state.alerts.data == null) ||
+                                      (_destination == 1 && layout == null)))
+                                const ShimmerList()
+                              else if (state.loading) ...[
+                                const LinearProgressIndicator(
+                                  semanticsLabel: 'Actualizando datos',
                                 ),
+                                const SizedBox(height: 16),
+                              ],
+                              ..._statusNotices(state, equipmentNames),
+                              TweenAnimationBuilder<double>(
+                                key: ValueKey(_destination),
+                                tween: Tween(begin: 0, end: 1),
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 160),
+                                curve: Curves.easeOutCubic,
+                                builder: (context, value, child) => Opacity(
+                                  opacity: 0.8 + 0.2 * value,
+                                  child: child,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (_destination == 0) ...[
+                                      WorkerAlertsSection(
+                                        result: state.alerts,
+                                        equipmentNames: equipmentNames,
+                                        loading: state.loading,
+                                        onRefresh: controller.refresh,
+                                        onOpen: (alert) =>
+                                            Navigator.of(context).push<void>(
+                                              MaterialPageRoute<void>(
+                                                builder: (_) =>
+                                                    WorkerAlertDetail(
+                                                      initialAlert: alert,
+                                                      onSessionEnded:
+                                                          widget.onSessionEnded,
+                                                      statusNotices: (state) =>
+                                                          _statusNotices(
+                                                            state,
+                                                            _equipmentNames(
+                                                              state.layout.data,
+                                                            ),
+                                                          ),
+                                                    ),
+                                              ),
+                                            ),
+                                        liveDisconnected: liveDisconnected,
+                                      ),
+                                      SizedBox(height: tokens.sectionGap),
+                                      const SectionHeader(
+                                        '¿Qué vas a hacer?',
+                                        icon: Icons.assignment_outlined,
+                                      ),
+
+                                      const SizedBox(height: 10),
+                                      const WorkerNotice(
+                                        icon: Icons.health_and_safety_outlined,
+                                        title:
+                                            'Seguridad para limpieza sin verificar.',
+                                        message:
+                                            'Consulta al encargado antes de limpiar.',
+                                      ),
+                                      const SizedBox(height: 8),
+                                      _WorkerAction(
+                                        icon: Icons.cleaning_services_outlined,
+                                        title: 'Voy a limpiar',
+                                        subtitle:
+                                            'Consulta las áreas de tu local',
+                                        onTap: () => select(3),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      _WorkerAction(
+                                        icon: Icons.assignment_outlined,
+                                        title: 'Terminar mi turno',
+                                        subtitle:
+                                            'Deja una nota para quien sigue',
+                                        onTap: () => select(_shiftDestination),
+                                      ),
+                                    ] else if (_destination == 1)
+                                      WorkerEquipmentSection(
+                                        result: state.layout,
+                                        loading: state.loading,
+                                        onRefresh: controller.refresh,
+                                        alerts:
+                                            state.alerts.data?.items ??
+                                            const [],
+                                        alertsMayBeStale:
+                                            liveDisconnected ||
+                                            state.alerts.failure != null,
+                                        onReport: (equipmentId) => _report(
+                                          layout!,
+                                          equipmentId: equipmentId,
+                                        ),
+                                      )
+                                    else if (_destination == 3) ...[
+                                      const WorkerNotice(
+                                        icon: Icons.health_and_safety_outlined,
+                                        title:
+                                            'Seguridad para limpieza sin verificar.',
+                                        message:
+                                            'Consulta al encargado antes de limpiar.',
+                                        tone: WorkerNoticeTone.caution,
+                                      ),
+                                      if (layout != null &&
+                                          layout.areas.isNotEmpty) ...[
+                                        const SizedBox(height: 20),
+                                        const SectionHeader(
+                                          'Áreas del local',
+                                          icon: Icons.room_outlined,
+                                        ),
+                                        const SizedBox(height: 10),
+                                        for (final area in layout.areas)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 8,
+                                            ),
+                                            child: WorkerNotice(
+                                              icon: Icons.room_outlined,
+                                              title: area.name,
+                                              badge: const StatusChip(
+                                                'Seguridad sin verificar',
+                                                tone: WorkerNoticeTone.caution,
+                                                icon: Icons.shield_outlined,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ] else if (_destination == 4) ...[
+                                      WorkerNotice(
+                                        icon: Icons.account_circle_outlined,
+                                        title: widget.workerName,
+                                        message: layout?.name,
+                                        prominent: true,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      _WorkerAction(
+                                        icon: Icons.assignment_outlined,
+                                        title: 'Terminar mi turno',
+                                        onTap: () => select(_shiftDestination),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      OutlinedButton.icon(
+                                        onPressed: widget.onSignOut,
+                                        icon: const Icon(Icons.logout_rounded),
+                                        label: const Text('Cerrar sesión'),
+                                      ),
+                                    ] else
+                                      WorkerShiftSection(
+                                        repository: widget.shifts,
+                                        onSessionEnded: widget.onSessionEnded,
+                                        onFinished: () =>
+                                            setState(() => _destination = 0),
+                                        workerName: widget.workerName,
+                                        activeAlerts:
+                                            liveDisconnected ||
+                                                state.alerts.failure != null
+                                            ? null
+                                            : state.alerts.data?.items,
+                                      ),
+                                  ],
+                                ),
+                              ),
                             ],
-                          ] else if (_destination == 4) ...[
-                            WorkerNotice(
-                              icon: Icons.account_circle_outlined,
-                              title: widget.workerName,
-                              message: layout?.name,
-                            ),
-                            const SizedBox(height: 12),
-                            _WorkerAction(
-                              icon: Icons.assignment_outlined,
-                              title: 'Terminar mi turno',
-                              onTap: () => select(_shiftDestination),
-                            ),
-                            const SizedBox(height: 12),
-                            OutlinedButton.icon(
-                              onPressed: widget.onSignOut,
-                              icon: const Icon(Icons.logout_rounded),
-                              label: const Text('Cerrar sesión'),
-                            ),
-                          ] else
-                            WorkerShiftSection(
-                              repository: widget.shifts,
-                              onSessionEnded: widget.onSessionEnded,
-                              onFinished: () =>
-                                  setState(() => _destination = 0),
-                              workerName: widget.workerName,
-                              activeAlerts:
-                                  liveDisconnected ||
-                                      state.alerts.failure != null
-                                  ? null
-                                  : state.alerts.data?.items,
-                            ),
-                        ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -468,7 +580,12 @@ class _WorkerAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = ElectroTokens.of(context);
     return Card.outlined(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: ListTile(
@@ -502,8 +619,8 @@ const _destinations = [
         shape: BoxShape.circle,
       ),
       child: Padding(
-        padding: EdgeInsets.all(6),
-        child: Icon(Icons.send_rounded, size: 20, color: Colors.white),
+        padding: EdgeInsets.all(12),
+        child: Icon(Icons.send_rounded, size: 20, color: AppColors.surface),
       ),
     ),
     label: 'Reportar',

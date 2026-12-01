@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/worker_notice.dart';
 import '../../../core/theme/worker_theme.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/worker_visuals.dart';
 import '../domain/worker_monitoring_repository.dart';
 import 'worker_monitoring_controller.dart';
 
@@ -33,7 +35,7 @@ class _WorkerEquipmentSectionState extends State<WorkerEquipmentSection> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final tokens = ElectroTokens.of(context);
     final areas = widget.result.data?.areas;
     final active = widget.alerts.map((alert) => alert.equipmentId).toSet();
     final critical = {
@@ -56,11 +58,11 @@ class _WorkerEquipmentSectionState extends State<WorkerEquipmentSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          child: Text('Áreas y equipos', style: theme.textTheme.titleLarge),
+        const SectionHeader(
+          'Áreas y equipos',
+          icon: Icons.inventory_2_outlined,
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: tokens.gap),
         if (widget.result.failure != null)
           WorkerNotice(
             icon: Icons.sync_problem_outlined,
@@ -117,52 +119,21 @@ class _WorkerEquipmentSectionState extends State<WorkerEquipmentSection> {
         ],
         for (final (area, equipment) in sections)
           Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Material(
-              color: theme.colorScheme.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: BorderSide(color: theme.colorScheme.outlineVariant),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                fit: StackFit.passthrough,
-                children: [
-                  if (area.name.trim().toLowerCase() == 'cocina demo')
-                    const Positioned.fill(child: _DemoKitchenBackground()),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            area.name,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: theme.colorScheme.onSurface,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        if (equipment.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.only(top: 8),
-                            child: Text('Sin equipos registrados'),
-                          ),
-                        for (final item in equipment) ...[
-                          const Divider(height: 14),
-                          _equipmentTile(
-                            item,
-                            hasAlert: active.contains(item.id),
-                            isCritical: critical.contains(item.id),
-                          ),
-                        ],
-                      ],
-                    ),
+            padding: EdgeInsets.only(top: tokens.spacing),
+            child: AreaCard(
+              title: area.name,
+              imageAsset: WorkerTheme.logoAsset,
+              children: [
+                if (equipment.isEmpty) const Text('Sin equipos registrados'),
+                for (final (index, item) in equipment.indexed) ...[
+                  if (index > 0) const Divider(height: 1),
+                  _equipmentTile(
+                    item,
+                    hasAlert: active.contains(item.id),
+                    isCritical: critical.contains(item.id),
                   ),
                 ],
-              ),
+              ],
             ),
           ),
       ],
@@ -183,55 +154,19 @@ class _WorkerEquipmentSectionState extends State<WorkerEquipmentSection> {
         leading: const Icon(Icons.precision_manufacturing_outlined),
         title: Text(item.name),
         subtitle: hasAlert
-            ? Text(
-                stale ? '$status en la última consulta' : status,
-                style: TextStyle(
-                  color: isCritical ? WorkerTheme.danger : WorkerTheme.caution,
-                  fontWeight: FontWeight.w600,
+            ? Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StatusChip(
+                  stale ? '$status en la última consulta' : status,
+                  tone: isCritical
+                      ? WorkerNoticeTone.critical
+                      : WorkerNoticeTone.caution,
+                  icon: Icons.warning_amber_rounded,
                 ),
               )
             : const Text('Reportar anomalía'),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => widget.onReport(item.id),
-      ),
-    );
-  }
-}
-
-class _DemoKitchenBackground extends StatelessWidget {
-  const _DemoKitchenBackground();
-
-  static const _photoUrl =
-      'https://equipexitos.com/wp-content/uploads/2026/08/%C2%BFQue-freidora-industrial-comprar-en-Bolivia-Gas-o-electrica-y-que-capacidad-necesita-tu-negocio.png';
-
-  @override
-  Widget build(BuildContext context) {
-    final surface = Theme.of(context).colorScheme.surface;
-    return IgnorePointer(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.network(
-            _photoUrl,
-            fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
-            excludeFromSemantics: true,
-            webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  surface.withValues(alpha: 0.96),
-                  surface.withValues(alpha: 0.82),
-                  surface.withValues(alpha: 0.61),
-                ],
-                stops: const [0, 0.48, 1],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -1,21 +1,27 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/worker_notice.dart';
 import '../../../core/theme/worker_theme.dart';
 
 class WorkerEmergencyButton extends StatelessWidget {
-  const WorkerEmergencyButton({super.key});
+  const WorkerEmergencyButton({super.key, this.critical = false});
+
+  final bool critical;
 
   static const scrollClearance = 88.0;
 
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton.extended(
+    final theme = Theme.of(context);
+    final button = FloatingActionButton.extended(
       heroTag: null,
       backgroundColor: WorkerTheme.navy,
-      foregroundColor: Colors.white,
-      shape: const StadiumBorder(
-        side: BorderSide(color: Colors.white, width: 2),
+      foregroundColor: theme.colorScheme.onPrimary,
+      elevation: 9,
+      shape: StadiumBorder(
+        side: BorderSide(color: theme.colorScheme.onPrimary, width: 2),
       ),
       icon: const Icon(Icons.headset_mic_outlined),
       label: const Text('Emergencia'),
@@ -26,6 +32,16 @@ class WorkerEmergencyButton extends StatelessWidget {
           ),
         );
       },
+    );
+    if (!critical || MediaQuery.disableAnimationsOf(context)) return button;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 900),
+      child: button,
+      builder: (context, progress, child) => Transform.scale(
+        scale: 1 + math.sin(math.pi * progress) * 0.045,
+        child: child,
+      ),
     );
   }
 }

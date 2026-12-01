@@ -103,5 +103,7 @@ abstract interface class WorkerMonitoringRepository {
   Future<StoreLayout> loadLayout(String storeId);
   Future<ActiveWorkerAlerts> loadActiveAlerts(String storeId);
 
+  Future<bool> acknowledgeAlert(String alertId);
+
   Stream<WorkerAlertsEvent>? watchAlertChanges();
 }

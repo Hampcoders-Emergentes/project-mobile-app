@@ -9,12 +9,14 @@ final class WorkerAuthState {
     this.busy = false,
     this.failure,
     this.needsStorageCleanup = false,
+    this.signedInInteractively = false,
   });
 
   final WorkerSession? session;
   final bool busy;
   final AppFailure? failure;
   final bool needsStorageCleanup;
+  final bool signedInInteractively;
 }
 
 final class WorkerAuthController extends Cubit<WorkerAuthState> {
@@ -29,7 +31,7 @@ final class WorkerAuthController extends Cubit<WorkerAuthState> {
     if (state.busy || state.needsStorageCleanup || state.session != null) {
       return;
     }
-    await _load(() => _repository.signIn(dni, pin));
+    await _load(() => _repository.signIn(dni, pin), interactive: true);
   }
 
   Future<void> signOut({AppFailure? reason}) async {
@@ -51,11 +53,21 @@ final class WorkerAuthController extends Cubit<WorkerAuthState> {
     }
   }
 
-  Future<void> _load(Future<WorkerSession?> Function() action) async {
+  Future<void> _load(
+    Future<WorkerSession?> Function() action, {
+    bool interactive = false,
+  }) async {
     emit(const WorkerAuthState(busy: true));
     try {
       final session = await action();
-      if (!isClosed) emit(WorkerAuthState(session: session));
+      if (!isClosed) {
+        emit(
+          WorkerAuthState(
+            session: session,
+            signedInInteractively: interactive && session != null,
+          ),
+        );
+      }
     } on AppFailure catch (failure) {
       if (!isClosed) emit(WorkerAuthState(failure: failure));
     } on FormatException {
