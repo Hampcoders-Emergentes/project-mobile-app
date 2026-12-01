@@ -1,82 +1,150 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'core/theme/app_theme.dart';
-import 'features/staff/data/staff_api.dart';
-import 'features/staff/data/staff_repository.dart';
-import 'features/staff/presentation/staff_session.dart';
-import 'features/staff/presentation/staff_login_screen.dart';
-import 'features/staff/presentation/staff_dashboard_screen.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-void main() => runApp(const ElectroLinkApp());
+import 'core/theme/worker_theme.dart';
+import 'features/worker_auth/data/http_worker_auth_repository.dart';
+import 'features/worker_auth/domain/worker_auth_repository.dart';
+import 'features/worker_auth/presentation/worker_auth_controller.dart';
+import 'features/worker_auth/presentation/worker_login_screen.dart';
+import 'features/worker_monitoring/data/asset_worker_leakage_audio.dart';
+import 'features/worker_monitoring/data/http_worker_monitoring_repository.dart';
+import 'features/worker_monitoring/data/worker_alerts_hub.dart';
+import 'features/worker_monitoring/domain/worker_monitoring_repository.dart';
+import 'features/worker_monitoring/domain/worker_leakage_audio.dart';
+import 'features/worker_monitoring/presentation/worker_monitoring_controller.dart';
+import 'features/worker_monitoring/presentation/worker_monitoring_screen.dart';
+import 'features/worker_reports/data/http_worker_report_repository.dart';
+import 'features/worker_reports/domain/worker_report_repository.dart';
+import 'features/worker_shifts/data/http_worker_shift_repository.dart';
+import 'features/worker_shifts/domain/worker_shift_repository.dart';
 
-class ElectroLinkApp extends StatefulWidget {
-  final StaffSession? session;
-  const ElectroLinkApp({super.key, this.session});
-  @override
-  State<ElectroLinkApp> createState() => _ElectroLinkAppState();
-}
-
-class _ElectroLinkAppState extends State<ElectroLinkApp> {
-  late final StaffSession session;
-  @override
-  void initState() {
-    super.initState();
-    session =
-        widget.session ??
-        StaffSession(StaffApi(), const SecureSessionStorage());
-    session.restore();
-  }
-
-  @override
-  void dispose() {
-    if (widget.session == null) session.close();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => BlocProvider.value(
-    value: session,
-    child: MaterialApp(
-      title: 'ElectroLink · Operaciones',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.darkNavy),
-        scaffoldBackgroundColor: AppColors.background,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.background,
-          foregroundColor: AppColors.darkNavy,
-        ),
-        inputDecorationTheme: const InputDecorationTheme(
-          border: OutlineInputBorder(),
-        ),
+void main() {
+  final http = Dio(
+    BaseOptions(
+      baseUrl: const String.fromEnvironment(
+        'API_BASE_URL',
+        defaultValue:
+            'https://project-backend-api-production-94da4e71.up.railway.app',
       ),
-      home: BlocBuilder<StaffSession, StaffSessionState>(
-        builder: (context, state) {
-          if (state.status == SessionStatus.restoring) {
-            return const Scaffold(
-              body: Center(
-                child: CircularProgressIndicator(
-                  semanticsLabel: 'Recuperando sesión',
-                ),
-              ),
-            );
-          }
-          if (state.status != SessionStatus.signedIn) {
-            return const StaffLoginScreen();
-          }
-          // Disposing this navigator on logout also removes any equipment detail.
-          return Navigator(
-            key: ValueKey(state.userId),
-            onGenerateRoute: (_) => MaterialPageRoute<void>(
-              builder: (_) => StaffDashboardScreen(
-                repository: StaffRepository(session.api),
-                email: state.email,
-              ),
-            ),
-          );
-        },
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15),
+      headers: {'Accept': 'application/json'},
+    ),
+  );
+  const secureStorage = FlutterSecureStorage();
+  final auth = HttpWorkerAuthRepository(http, secureStorage);
+  final alertsHubUrl = Uri.parse(http.options.baseUrl).resolve('/hubs/alerts');
+
+  runApp(
+    ElectroLinkApp(
+      auth: auth,
+      monitoring: HttpWorkerMonitoringRepository(
+        auth.authorizedGet,
+        alertChanges: () =>
+            WorkerAlertsHub(alertsHubUrl, auth.bindAccessToken()).watch(),
+      ),
+      reports: HttpWorkerReportRepository(auth.authorizedPost),
+      createLeakageAudio: AssetWorkerLeakageAudio.new,
+      shifts: (worker) => HttpWorkerShiftRepository(
+        auth.bindAuthorizedPost(),
+        secureStorage,
+        environment: http.options.baseUrl,
+        workerId: worker.userId,
+        storeId: worker.storeId,
       ),
     ),
   );
+}
+
+class ElectroLinkApp extends StatelessWidget {
+  const ElectroLinkApp({
+    super.key,
+    required this.auth,
+    required this.monitoring,
+    required this.reports,
+    required this.shifts,
+    this.createLeakageAudio,
+  });
+
+  final WorkerAuthRepository auth;
+  final WorkerMonitoringRepository monitoring;
+  final WorkerReportRepository reports;
+  final WorkerShiftRepository Function(WorkerSession worker) shifts;
+  final WorkerLeakageAudio Function()? createLeakageAudio;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => WorkerAuthController(auth)..restore(),
+      child: MaterialApp(
+        title: 'ElectroLink · Operaciones',
+        debugShowCheckedModeBanner: false,
+        theme: WorkerTheme.light,
+        home: BlocBuilder<WorkerAuthController, WorkerAuthState>(
+          builder: (context, state) {
+            final session = state.session;
+            if (session == null) return const WorkerLoginScreen();
+
+            return BlocProvider(
+              key: ObjectKey(session),
+              create: (_) =>
+                  WorkerMonitoringController(monitoring, session.storeId)
+                    ..initialize(),
+              child: _WorkerRoutes(
+                worker: session,
+                reports: reports,
+                shifts: shifts,
+                createLeakageAudio: createLeakageAudio,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _WorkerRoutes extends StatefulWidget {
+  const _WorkerRoutes({
+    required this.worker,
+    required this.reports,
+    required this.shifts,
+    required this.createLeakageAudio,
+  });
+
+  final WorkerSession worker;
+  final WorkerReportRepository reports;
+  final WorkerShiftRepository Function(WorkerSession worker) shifts;
+  final WorkerLeakageAudio Function()? createLeakageAudio;
+
+  @override
+  State<_WorkerRoutes> createState() => _WorkerRoutesState();
+}
+
+class _WorkerRoutesState extends State<_WorkerRoutes> {
+  final _navigator = GlobalKey<NavigatorState>();
+  late final _shifts = widget.shifts(widget.worker);
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.read<WorkerAuthController>();
+    return NavigatorPopHandler<Object?>(
+      onPopWithResult: (_) => _navigator.currentState?.maybePop(),
+      child: Navigator(
+        key: _navigator,
+        onGenerateRoute: (_) => MaterialPageRoute<void>(
+          builder: (_) => WorkerMonitoringScreen(
+            workerName: widget.worker.fullName,
+            reports: widget.reports,
+            shifts: _shifts,
+            createLeakageAudio: widget.createLeakageAudio,
+            onSignOut: auth.signOut,
+            onSessionEnded: (failure) => auth.signOut(reason: failure),
+          ),
+        ),
+      ),
+    );
+  }
 }

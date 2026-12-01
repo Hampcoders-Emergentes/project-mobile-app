@@ -2,10 +2,18 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "ElectroLink · Chrome trial",
+      "name": "ElectroLink · Chrome Worker (Railway)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "toolArgs": ["--web-hostname=localhost", "--web-port=4200"]
+    },
+    {
+      "name": "ElectroLink · Chrome trial",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/staff_trial_app.dart",
       "deviceId": "chrome",
       "toolArgs": [
         "--web-port=4200",
