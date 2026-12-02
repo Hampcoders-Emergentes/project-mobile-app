@@ -27,58 +27,71 @@ class LoadingButton extends StatelessWidget {
     final active = enabled || loading;
     final foreground = active ? colors.onPrimary : colors.onSurfaceVariant;
 
-    return Center(
-      child: Semantics(
-        liveRegion: loading,
-        label: loading ? 'Comprobando acceso…' : null,
-        child: AnimatedContainer(
-          width: loading
-              ? WorkerTheme.controlSize
-              : WorkerTheme.loadingButtonWidth,
-          height: WorkerTheme.controlSize,
-          duration: duration,
-          curve: Curves.easeInOutCubic,
-          decoration: BoxDecoration(
-            color: active ? colors.primary : colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(
-              loading
-                  ? WorkerTheme.controlSize / 2
-                  : WorkerTheme.loadingButtonRadius,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: foreground,
-              disabledForegroundColor: foreground,
-              padding: EdgeInsets.zero,
-              textStyle: theme.textTheme.labelLarge,
-            ),
-            onPressed: enabled && !loading ? onPressed : null,
-            child: AnimatedSwitcher(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.hasBoundedWidth
+            ? constraints.maxWidth
+            : WorkerTheme.loadingButtonWidth;
+        return Center(
+          child: Semantics(
+            liveRegion: loading,
+            label: loading ? 'Comprobando acceso…' : null,
+            child: AnimatedContainer(
+              width: loading ? WorkerTheme.controlSize : availableWidth,
+              constraints: BoxConstraints(
+                minHeight: loading ? WorkerTheme.controlSize : 52,
+              ),
               duration: duration,
-              child: loading
-                  ? SizedBox.square(
-                      key: const ValueKey(true),
-                      dimension: 24,
-                      child: reducedMotion
-                          ? Icon(Icons.hourglass_top_rounded, color: foreground)
-                          : CircularProgressIndicator(
-                              color: foreground,
-                              strokeWidth: 2.5,
-                            ),
-                    )
-                  : Text(
-                      label,
-                      key: const ValueKey(false),
-                      maxLines: 1,
-                      overflow: TextOverflow.fade,
-                      softWrap: false,
-                    ),
+              curve: Curves.easeInOutCubic,
+              decoration: BoxDecoration(
+                color: active ? colors.primary : colors.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(
+                  loading ? WorkerTheme.controlSize / 2 : 12,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: foreground,
+                  disabledForegroundColor: foreground,
+                  minimumSize: const Size(48, 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
+                  textStyle: theme.textTheme.labelLarge?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onPressed: enabled && !loading ? onPressed : null,
+                child: AnimatedSwitcher(
+                  duration: duration,
+                  child: loading
+                      ? SizedBox.square(
+                          key: const ValueKey(true),
+                          dimension: 24,
+                          child: reducedMotion
+                              ? Icon(
+                                  Icons.hourglass_top_rounded,
+                                  color: foreground,
+                                )
+                              : CircularProgressIndicator(
+                                  color: foreground,
+                                  strokeWidth: 2.5,
+                                ),
+                        )
+                      : Text(
+                          label,
+                          key: const ValueKey(false),
+                          textAlign: TextAlign.center,
+                        ),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

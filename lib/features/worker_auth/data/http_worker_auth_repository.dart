@@ -173,8 +173,18 @@ final class HttpWorkerAuthRepository implements WorkerAuthRepository {
     };
   }
 
-  Future<Response<Object?>> authorizedGet(String path) async {
+  Future<Response<Object?>> Function(String path) bindAuthorizedGet() {
     final worker = _credentials?.worker;
+    return (path) => _authorizedGet(path, worker);
+  }
+
+  Future<Response<Object?>> authorizedGet(String path) =>
+      _authorizedGet(path, _credentials?.worker);
+
+  Future<Response<Object?>> _authorizedGet(
+    String path,
+    WorkerSession? worker,
+  ) async {
     if (worker == null) throw const AppFailure(FailureKind.sessionExpired);
 
     final credentials = await _serialize(() => _validCredentials(worker));
@@ -187,6 +197,14 @@ final class HttpWorkerAuthRepository implements WorkerAuthRepository {
       );
       return _get(path, renewed.token);
     }
+  }
+
+  Future<Response<Object?>> authorizedDelete(String path) async {
+    final token = await bindAccessToken()();
+    return _http.delete<Object?>(
+      path,
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
+    );
   }
 
   Future<Response<Object?>> authorizedPost(
