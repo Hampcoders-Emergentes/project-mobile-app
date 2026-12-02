@@ -20,6 +20,12 @@ and part of KL-20. The rest of KL-20 was closed in Block 3 (`ade4187`, **breakin
 (`VOLTAGE_SWELL` replaced `OVERVOLTAGE`), and `/devices/me/thresholds` uses `normalLimitAmps` / `alertLimitAmps`. Block 3 also made
 the store audit log a business-event trail and added queued reports, certificate uploads, cost-projection and coverage flags, and
 the worker history and environment endpoints.
+Anomaly report photos (migration `AnomalyReportPhotos`): every manual report now returns a `reportId` (also on each
+`attachedReports[]` entry), the worker report endpoint honours `Idempotency-Key`, and workers can attach up to 3 photos per report
+that the manager sees in `Alert.photos` / `attachedReports[].photos` ([alerts.md](api/monitoring/alerts.md#photos-of-an-anomaly-report)).
+`GET …/alerts/active` (web and worker) is now cursor-paginated: `limit` (1–100, default 100), `cursor`, `hasMore`, `nextCursor`;
+walk every page before replacing your list. Without them the response is the same first 100 as before, and `hasCriticalLeakage` is
+now computed over every active alert, not only the returned ones ([alerts.md](api/monitoring/alerts.md#get-apiv1storesstoreidalertsactive)).
 Details in [KNOWN_LIMITATIONS](diagnostics/KNOWN_LIMITATIONS.md).
 
 ## Environments
@@ -54,7 +60,7 @@ All REST routes are under `/api/v1`. There is no version negotiation. Error code
 | | **Web**: `project-frontend-web` (Angular, Vercel) | **Mobile**: `project-frontend-mobile` (Flutter) |
 |---|---|---|
 | Users | `Manager` (store owner); `Admin`/`SuperAdmin` back office | `Worker` |
-| Sign-in | `POST /api/v1/auth/sign-in` | `POST /api/v1/auth/worker/sign-in` (DNI + PIN) |
+| Sign-in | `POST /api/v1/auth/sign-in` | `POST /api/v1/auth/worker/sign-in` (DNI + 4-digit PIN) |
 | Scope | stores, assets, devices, alerts, planning, analytics, compliance, billing | own identity, active alerts, anomaly report, shift handover |
 | Real-time | SignalR + delta polling | polling |
 | Guide | [guides/web-angular.md](guides/web-angular.md) | [guides/mobile-flutter.md](guides/mobile-flutter.md) |

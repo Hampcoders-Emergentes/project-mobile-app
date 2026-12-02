@@ -59,6 +59,31 @@ try {
 }
 ```
 
+## Join a store with the QR invite
+Anonymous flow for a new worker (no session yet). The QR holds `electrolink://join?code=EL-XXXX-YYYY`: register that deep link,
+read `code`, or let the worker type it (case-insensitive).
+```dart
+// 1. Preview: show the store name before asking for data. 404 = unknown code, 410 = expired or rotated.
+final preview = await api.dio.get('/api/v1/auth/workers/invite/$code');   // -> WorkerInvitePreview
+// 2. Register (fullName 2-120, email, dni 8 digits, pin 4 digits, roleLabel optional).
+try {
+  final r = await api.dio.post('/api/v1/auth/workers/join', data: {
+    'inviteCode': code, 'fullName': name, 'email': email, 'dni': dni, 'pin': pin, 'roleLabel': label});
+  final session = WorkerJoinSession.fromJson(r.data as Map<String, dynamic>);   // 201: already signed in
+  // store token/refreshToken like a normal sign-in; schedule a refresh before session.expiresIn seconds.
+} on DioException catch (e) {
+  final p = problemOf(e);
+  switch (p['errorCode']) {
+    case 'INVITE_INVALID_OR_EXPIRED': showError('This invite is no longer valid. Ask your manager for a new QR.');
+    case 'WORKER_ALREADY_EXISTS':     showError('This DNI already has an account. Sign in with DNI and PIN.');
+    case 'EMAIL_ALREADY_REGISTERED':  showError('This email is already registered.');
+    case 'PLAN_LIMIT_REACHED':        showError('The store reached its worker limit. Contact your manager.');
+    case 'VALIDATION_FAILED':         showFieldErrors(p['errors'] as Map<String, dynamic>);
+  }
+}
+```
+After joining, the worker signs in with DNI + PIN like everyone else.
+
 ## Real-time alerts (SignalR)
 Package `signalr_netcore` (or any SignalR client). The worker is joined to its own store by the server: **do not call `JoinStore`**.
 ```dart
@@ -90,10 +115,17 @@ await hub.start();
 ```dart
 Future<void> refreshActive() async {
   try {
-    final r = await api.dio.get('/api/v1/workers/me/alerts/active');
-    final list = ActiveAlerts.fromJson(r.data);
-    store.replaceAll(list.items);
-    if (list.hasCriticalLeakage) showLockout(list.items.where((a) => a.isCriticalLeakage).toList());
+    // Walk every page before replacing the list (at most 100 alerts per page).
+    var list = ActiveAlerts.fromJson((await api.dio.get('/api/v1/workers/me/alerts/active')).data);
+    final items = [...list.items];
+    while (list.hasMore) {
+      list = ActiveAlerts.fromJson((await api.dio.get('/api/v1/workers/me/alerts/active',
+          queryParameters: {'cursor': list.nextCursor})).data);
+      items.addAll(list.items);
+    }
+    store.replaceAll(items);
+    // hasCriticalLeakage is live for the whole store, whatever page the leakage alert is on.
+    if (list.hasCriticalLeakage) showLockout(items.where((a) => a.isCriticalLeakage).toList());
     ui.update(list, verifiedAt: DateTime.now());
   } on DioException {
     ui.markUnverified(); // never keep showing "safe"
@@ -160,7 +192,8 @@ keep the last state with its age and the "unverified" label.
 | Action | Offline behaviour |
 |---|---|
 | Alerts | show last data + age + "unverified" |
-| Anomaly report | queue; a resend attaches to the open incident and its text is kept in `attachedReports` |
+| Anomaly report | queue with a UUID `Idempotency-Key` per report; resend with the same key until a 200/201 (a replay answers 200 with the same `reportId`) |
+| Report photos | queue each photo **after** its report succeeded (it needs the `reportId`); per photo: upload-url → upload → register. On failure, ask for a new signature; registering the same `providerId` again is safe. Give up after `PHOTO_WINDOW_CLOSED` or `PHOTO_LIMIT_REACHED` |
 | Shift handover | queue with a UUID `Idempotency-Key` per item; resend with the same key until a 200/201 (a replay answers 200) |
 | Sign-in | needs network |
 | Protocol / guide | serve the cached copy (US12 S3, US14 S2) |

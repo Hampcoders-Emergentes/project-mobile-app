@@ -12,6 +12,20 @@ export interface PagedResult<T> { items: T[]; page: number; pageSize: number; to
 export interface PageQuery { page?: number; pageSize?: number; }
 
 export interface ManagerSession { userId: string; email: string; token: string; refreshToken: string; }
+/** GET /stores/{storeId}/worker-invite and POST .../rotate (web, Turnos view). */
+export interface StoreWorkerInvite { storeId: string; storeName: string; inviteCode: string; qrPayload: string; expiresAtUtc: string; isActive: boolean; }
+/** GET /auth/workers/invite/{inviteCode} (anonymous). */
+export interface WorkerInvitePreview { valid: true; storeId: string; storeName: string; expiresAtUtc: string; }
+/** POST /auth/workers/join body. */
+export interface JoinStoreAsWorker { inviteCode: string; fullName: string; email: string; dni: string; pin: string; roleLabel?: string; }
+/** POST /auth/workers/join 201: a WorkerSession plus the standard token fields. `expiresIn` is in seconds. */
+export interface WorkerJoinSession extends WorkerSession {
+  accessToken: string; expiresIn: number; tokenType: 'Bearer';
+  user: { id: string; email: string; role: 'WORKER' };
+  worker: { userId: string; dni: string; fullName: string; email: string; storeId: string; storeName: string; roleLabel: string | null };
+}
+/** SignalR `WorkerJoined`. */
+export interface WorkerJoinedEvent { storeId: string; workerId: string; fullName: string; roleLabel: string | null; joinedAtUtc: string; }
 export interface WorkerSession { userId: string; fullName: string; storeId: string; role: 'WORKER'; token: string; refreshToken: string; }
 
 export interface Store { id: string; name: string; address: string; ownerUserId: string; lastEdgeSyncAtUtc: string | null; }
@@ -44,6 +58,20 @@ export interface Alert {
   usesDefaultThresholds: boolean;
   /** Set when a manager completed onDutyWorker (PUT .../alerts/{alertId}/on-duty-worker). */
   onDutyShiftId: string | null; onDutyAssignedByUserId: string | null; onDutyAssignedAtUtc: string | null;
+  /** Report that opened a manual incident; null for telemetry alerts. */
+  reportId: string | null;
+  /** Photos of the opening report, oldest first ([] when none). */
+  photos: ReportPhoto[];
+}
+/** Photo of an anomaly report. `url` is temporary: read the alert again when `urlExpiresAtUtc` is near. */
+export interface ReportPhoto {
+  photoId: string;
+  /** Null when photo storage is not configured on the server. */
+  url: string | null; urlExpiresAtUtc: string | null;
+  /** Signed 400x300 rendition. */
+  thumbnailUrl: string | null;
+  format: 'jpg' | 'jpeg' | 'png' | 'webp'; sizeBytes: number; width: number | null; height: number | null;
+  uploadedAtUtc: string;
 }
 /** PUT /api/v1/stores/{storeId}/alerts/{alertId}/on-duty-worker: exactly one source. */
 export type AssignOnDutyWorker = { workerId: string } | { shiftId: string } | { workerCode: string; workerName: string };
@@ -75,7 +103,12 @@ export interface WeeklyChecklist {
   /** true when the request asked to submit; with status DRAFT the submission was incomplete. */
   submissionRequested: boolean;
 }
-export interface AttachedReport { category: ReportCategory; description: string; reportedBy: WorkerRef | null; reportedAtUtc: string; }
+export interface AttachedReport {
+  /** This report; photos are registered against it. Null only for reports attached before report ids existed. */
+  reportId: string | null;
+  category: ReportCategory; description: string; reportedBy: WorkerRef | null; reportedAtUtc: string;
+  photos: ReportPhoto[];
+}
 /** POST /api/v1/profiles/me/photo/upload-url */
 export interface SignedUpload {
   url: string; signature: string; timestamp: number; apiKey: string; folder: string; allowedFormats: string | null; maxBytes: number | null;
@@ -90,10 +123,13 @@ export interface WorkerEquipmentList { storeId: string; storeName: string; items
 export interface ActiveAlerts {
   storeId: string; generatedAtUtc: string; openCritical: number; openNonCritical: number;
   hasCriticalLeakage: boolean; items: Alert[]; latestSequence: number;
+  /** More pages of the same snapshot follow: pass nextCursor as ?cursor=. Counters and hasCriticalLeakage are live totals. */
+  hasMore: boolean; nextCursor: string | null;
 }
 /** Cursor feed (not a page): call again with latestSequence while hasMore is true. */
 export interface AlertChanges { items: Alert[]; latestSequence: number; hasMore: boolean; }
-export interface ManualReportResult { alert: Alert; attachedToExistingIncident: boolean; confirmation: string; }
+/** `reportId` identifies this submission (opening or attached). Photos can only be added from the mobile app. */
+export interface ManualReportResult { alert: Alert; attachedToExistingIncident: boolean; confirmation: string; reportId: string; }
 
 /** Item of GET .../measurements */
 export interface Measurement {
@@ -125,7 +161,7 @@ export type AuditClientChannel = 'Web' | 'Mobile' | 'IoT' | 'System';
 export type AuditEventType = 'ALERT_ACKNOWLEDGED' | 'ALERT_ASSIGNED' | 'ALERT_RESOLVED' | 'ANOMALY_REPORTED' | 'ON_DUTY_WORKER_CHANGED'
   | 'THRESHOLD_UPDATED' | 'SHUTDOWN_PROTOCOL_UPDATED' | 'PANEL_PAUSED' | 'PANEL_RESUMED' | 'PANEL_PAUSE_OVERRIDDEN'
   | 'SENSOR_BOUND' | 'SENSOR_UNBOUND' | 'WORKER_CREATED' | 'WORKER_UPDATED' | 'WORKER_DEACTIVATED' | 'WORKER_REACTIVATED'
-  | 'WORKER_PIN_RESET' | 'WORKER_DELETED' | 'COMPLIANCE_SUBMITTED' | 'CHECKLIST_DRAFT_SAVED' | 'CERTIFICATE_REGISTERED'
+  | 'WORKER_PIN_RESET' | 'WORKER_JOINED_VIA_QR' | 'WORKER_INVITE_ROTATED' | 'WORKER_DELETED' | 'COMPLIANCE_SUBMITTED' | 'CHECKLIST_DRAFT_SAVED' | 'CERTIFICATE_REGISTERED'
   | 'SIGNATURE_REGISTERED' | 'REPORT_REQUESTED' | 'REPORT_GENERATED' | 'REPORT_FAILED' | 'REPORT_EXPORTED'
   | 'SHIFT_HANDOVER_RECORDED' | 'SIGN_IN' | 'SIGN_IN_FAILED' | 'SIGN_OUT' | 'ACCESS_DENIED' | 'RESOURCE_READ' | (string & {});
 export interface AuditChange { old: unknown; new: unknown; }
