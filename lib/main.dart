@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'core/theme/worker_theme.dart';
+import 'core/widgets/account_more.dart';
 import 'features/worker_auth/data/http_worker_auth_repository.dart';
 import 'features/worker_auth/domain/worker_auth_repository.dart';
 import 'features/worker_auth/presentation/splash_page.dart';
@@ -44,6 +45,7 @@ void main() {
       monitoring: HttpWorkerMonitoringRepository(
         auth.authorizedGet,
         authorizedPost: (path) => auth.authorizedPost(path, null),
+        authorizedDelete: auth.authorizedDelete,
         alertChanges: () =>
             WorkerAlertsHub(alertsHubUrl, auth.bindAccessToken()).watch(),
       ),
@@ -52,6 +54,7 @@ void main() {
       shifts: (worker) => HttpWorkerShiftRepository(
         auth.bindAuthorizedPost(),
         secureStorage,
+        get: auth.bindAuthorizedGet(),
         environment: http.options.baseUrl,
         workerId: worker.userId,
         storeId: worker.storeId,
@@ -148,6 +151,7 @@ class _WorkerRoutes extends StatefulWidget {
 
 class _WorkerRoutesState extends State<_WorkerRoutes> {
   final _navigator = GlobalKey<NavigatorState>();
+  final _dashboard = GlobalKey<WorkerMonitoringScreenState>();
   late final _shifts = widget.shifts(widget.worker);
 
   @override
@@ -155,16 +159,20 @@ class _WorkerRoutesState extends State<_WorkerRoutes> {
     final auth = context.read<WorkerAuthController>();
     return NavigatorPopHandler<Object?>(
       onPopWithResult: (_) => _navigator.currentState?.maybePop(),
-      child: Navigator(
-        key: _navigator,
-        onGenerateRoute: (_) => MaterialPageRoute<void>(
-          builder: (_) => WorkerMonitoringScreen(
-            workerName: widget.worker.fullName,
-            reports: widget.reports,
-            shifts: _shifts,
-            createLeakageAudio: widget.createLeakageAudio,
-            onSignOut: auth.signOut,
-            onSessionEnded: (failure) => auth.signOut(reason: failure),
+      child: AccountMoreScope(
+        open: () => _dashboard.currentState?.openMore(),
+        child: Navigator(
+          key: _navigator,
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => WorkerMonitoringScreen(
+              key: _dashboard,
+              workerName: widget.worker.fullName,
+              reports: widget.reports,
+              shifts: _shifts,
+              createLeakageAudio: widget.createLeakageAudio,
+              onSignOut: auth.signOut,
+              onSessionEnded: (failure) => auth.signOut(reason: failure),
+            ),
           ),
         ),
       ),

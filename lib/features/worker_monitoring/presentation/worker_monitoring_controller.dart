@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/domain/app_failure.dart';
 import '../domain/worker_alert_feed.dart';
 import '../domain/worker_monitoring_repository.dart';
+import '../domain/worker_telemetry_repository.dart';
 
 typedef MonitoringResult<T> = ({T? data, AppFailure? failure});
 
@@ -28,6 +29,14 @@ final class WorkerMonitoringController extends Cubit<WorkerMonitoringState> {
 
   final WorkerMonitoringRepository _repository;
   final String _storeId;
+
+  String get storeId => _storeId;
+
+  WorkerTelemetryRepository? get telemetry {
+    final Object repository = _repository;
+    return repository is WorkerTelemetryRepository ? repository : null;
+  }
+
   final _alertFeed = WorkerAlertFeed();
   StreamSubscription<WorkerAlertsEvent>? _liveAlerts;
   Timer? _poll;
@@ -77,6 +86,17 @@ final class WorkerMonitoringController extends Cubit<WorkerMonitoringState> {
     loading: state.loading,
     connection: connection,
   ));
+
+  Future<WorkerAlertHistoryPage> loadAlertHistory(
+    WorkerAlertHistoryFilter filter, {
+    int page = 1,
+  }) => _repository.loadAlertHistory(filter, page: page);
+
+  Future<WorkerAlertArchiveOutcome> archiveAlert(String id) =>
+      _repository.archiveAlert(id);
+
+  Future<WorkerAlertArchiveOutcome> restoreAlert(String id) =>
+      _repository.restoreAlert(id);
 
   Future<bool> acknowledgeAlert(String id) async {
     final acknowledged = await _repository.acknowledgeAlert(id);

@@ -7,14 +7,20 @@ import 'staff_widgets.dart';
 class StaffDashboardContent extends StatelessWidget {
   final StaffDashboardState state;
   final Set<String> saving;
+  final Key? alertsKey;
   final void Function(StaffStore, StaffEquipment, StaffAlert) onAcknowledge;
+  final void Function(StaffStore, StaffEquipment, StaffAlert) onResolve;
   final void Function(StaffEquipment) onOpenEquipment;
+  final void Function(StaffEquipment) onOpenTelemetry;
   const StaffDashboardContent({
     super.key,
     required this.state,
     required this.saving,
+    this.alertsKey,
     required this.onAcknowledge,
     required this.onOpenEquipment,
+    required this.onResolve,
+    required this.onOpenTelemetry,
   });
   @override
   Widget build(BuildContext context) => Column(
@@ -34,6 +40,7 @@ class StaffDashboardContent extends StatelessWidget {
         ),
       ),
       StaffSection(
+        key: alertsKey,
         title: 'Alertas activas (${alerts.critical + alerts.nonCritical})',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -97,6 +104,16 @@ class StaffDashboardContent extends StatelessWidget {
                                   ? 'Guardando reconocimiento…'
                                   : 'Reconocer alerta',
                             ),
+                          ),
+                        ),
+                      if (alert.canResolve && equipment != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: FilledButton(
+                            onPressed: saving.contains(alert.id)
+                                ? null
+                                : () => onResolve(store, equipment, alert),
+                            child: const Text('Resolver alerta'),
                           ),
                         ),
                     ],
@@ -165,6 +182,12 @@ class StaffDashboardContent extends StatelessWidget {
                       Text(equipment.areaName),
                       const SizedBox(height: 8),
                       Text(equipment.stateLabel),
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                        icon: const Icon(Icons.sensors),
+                        label: const Text('Ver telemetría'),
+                        onPressed: () => onOpenTelemetry(equipment),
+                      ),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
                         icon: const Icon(Icons.cleaning_services_outlined),

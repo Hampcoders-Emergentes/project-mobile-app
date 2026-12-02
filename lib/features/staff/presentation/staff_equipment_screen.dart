@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/account_more.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/staff_api.dart';
 import '../data/staff_repository.dart';
@@ -94,6 +95,7 @@ class _StaffEquipmentScreenState extends State<StaffEquipmentScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    bottomNavigationBar: AccountMoreBar.maybeOf(context),
     appBar: AppBar(
       title: const Text('Detalle del equipo'),
       actions: [

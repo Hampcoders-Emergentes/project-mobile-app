@@ -2,13 +2,20 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/account_more.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/worker_notice.dart';
 import '../../../core/theme/worker_theme.dart';
 
 class WorkerEmergencyButton extends StatelessWidget {
-  const WorkerEmergencyButton({super.key, this.critical = false});
+  const WorkerEmergencyButton({
+    super.key,
+    this.critical = false,
+    this.outlined = false,
+  });
 
   final bool critical;
+  final bool outlined;
 
   static const scrollClearance = 88.0;
 
@@ -17,13 +24,22 @@ class WorkerEmergencyButton extends StatelessWidget {
     final theme = Theme.of(context);
     final button = FloatingActionButton.extended(
       heroTag: null,
-      backgroundColor: WorkerTheme.navy,
-      foregroundColor: theme.colorScheme.onPrimary,
-      elevation: 9,
-      shape: StadiumBorder(
-        side: BorderSide(color: theme.colorScheme.onPrimary, width: 2),
+      backgroundColor: outlined ? WorkerTheme.dangerSurface : WorkerTheme.navy,
+      foregroundColor: outlined
+          ? WorkerTheme.danger
+          : theme.colorScheme.onPrimary,
+      elevation: outlined ? 0 : 9,
+      shape: outlined
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: AppColors.criticalBorder),
+            )
+          : StadiumBorder(
+              side: BorderSide(color: theme.colorScheme.onPrimary, width: 2),
+            ),
+      icon: Icon(
+        outlined ? Icons.warning_amber_rounded : Icons.headset_mic_outlined,
       ),
-      icon: const Icon(Icons.headset_mic_outlined),
       label: const Text('Emergencia'),
       onPressed: () {
         Navigator.of(context).push<void>(
@@ -52,6 +68,7 @@ class WorkerEmergencyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: AccountMoreBar.maybeOf(context),
       appBar: AppBar(title: const Text('Emergencia')),
       body: SafeArea(
         child: Center(

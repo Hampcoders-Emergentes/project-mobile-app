@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/account_more.dart';
 import 'features/staff/data/staff_api.dart';
 import 'features/staff/data/staff_repository.dart';
 import 'features/staff/presentation/staff_session.dart';
@@ -18,6 +19,7 @@ class ElectroLinkApp extends StatefulWidget {
 
 class _ElectroLinkAppState extends State<ElectroLinkApp> {
   late final StaffSession session;
+  final _dashboard = GlobalKey<StaffDashboardScreenState>();
   @override
   void initState() {
     super.initState();
@@ -66,12 +68,16 @@ class _ElectroLinkAppState extends State<ElectroLinkApp> {
             return const StaffLoginScreen();
           }
           // Disposing this navigator on logout also removes any equipment detail.
-          return Navigator(
-            key: ValueKey(state.userId),
-            onGenerateRoute: (_) => MaterialPageRoute<void>(
-              builder: (_) => StaffDashboardScreen(
-                repository: StaffRepository(session.api),
-                email: state.email,
+          return AccountMoreScope(
+            open: () => _dashboard.currentState?.openMore(),
+            child: Navigator(
+              key: ValueKey(state.userId),
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (_) => StaffDashboardScreen(
+                  key: _dashboard,
+                  repository: StaffRepository(session.api),
+                  email: state.email,
+                ),
               ),
             ),
           );

@@ -50,6 +50,7 @@ final class WorkerAlert {
     this.status,
     this.capturedAt,
     this.lastDetectedAt,
+    this.resolvedAt,
     this.repeatCount = 0,
   });
 
@@ -64,6 +65,7 @@ final class WorkerAlert {
   final AlertStatus? status;
   final DateTime? capturedAt;
   final DateTime? lastDetectedAt;
+  final DateTime? resolvedAt;
   final int repeatCount;
 }
 
@@ -78,6 +80,36 @@ final class ActiveWorkerAlerts {
   final List<WorkerAlert> items;
   final int? latestSequence;
 }
+
+enum WorkerAlertHistoryFilter {
+  unarchived('false'),
+  archived('true'),
+  all('all');
+
+  const WorkerAlertHistoryFilter(this.queryValue);
+
+  final String queryValue;
+}
+
+final class WorkerAlertHistoryPage {
+  const WorkerAlertHistoryPage({
+    required this.items,
+    required this.page,
+    required this.pageSize,
+    required this.totalItems,
+    required this.totalPages,
+  });
+
+  final List<WorkerAlert> items;
+  final int page;
+  final int pageSize;
+  final int totalItems;
+  final int totalPages;
+
+  bool get hasNextPage => page < totalPages;
+}
+
+enum WorkerAlertArchiveOutcome { updated, missing, notResolved }
 
 sealed class WorkerAlertsEvent {
   const WorkerAlertsEvent();
@@ -102,6 +134,13 @@ final class WorkerAlertsConnectionChanged extends WorkerAlertsEvent {
 abstract interface class WorkerMonitoringRepository {
   Future<StoreLayout> loadLayout(String storeId);
   Future<ActiveWorkerAlerts> loadActiveAlerts(String storeId);
+
+  Future<WorkerAlertHistoryPage> loadAlertHistory(
+    WorkerAlertHistoryFilter filter, {
+    int page = 1,
+  });
+  Future<WorkerAlertArchiveOutcome> archiveAlert(String alertId);
+  Future<WorkerAlertArchiveOutcome> restoreAlert(String alertId);
 
   Future<bool> acknowledgeAlert(String alertId);
 

@@ -9,18 +9,22 @@ import '../../../core/domain/app_failure.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/worker_notice.dart';
 import '../../../core/theme/worker_theme.dart';
+import '../../../core/widgets/account_more.dart';
 import '../../../core/widgets/glass_nav_bar.dart';
 import '../../../core/widgets/worker_visuals.dart';
 import '../../worker_emergency/presentation/worker_emergency_screen.dart';
 import '../../worker_reports/domain/worker_report_repository.dart';
 import '../../worker_reports/presentation/worker_report_screen.dart';
 import '../../worker_shifts/domain/worker_shift_repository.dart';
+import '../../worker_shifts/presentation/worker_shift_history_screen.dart';
 import '../../worker_shifts/presentation/worker_shift_section.dart';
 import '../domain/worker_leakage_audio.dart';
 import '../domain/worker_monitoring_repository.dart';
+import 'worker_alert_history_screen.dart';
 import 'worker_alerts_section.dart';
 import 'worker_equipment_section.dart';
 import 'worker_leakage_alarm.dart';
+import 'worker_live_panel.dart';
 import 'worker_monitoring_controller.dart';
 
 class WorkerMonitoringScreen extends StatefulWidget {
@@ -42,26 +46,44 @@ class WorkerMonitoringScreen extends StatefulWidget {
   final WorkerLeakageAudio Function()? createLeakageAudio;
 
   @override
-  State<WorkerMonitoringScreen> createState() => _WorkerMonitoringScreenState();
+  State<WorkerMonitoringScreen> createState() => WorkerMonitoringScreenState();
 }
 
-class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
+class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
   bool _compactNav = false;
   late final AppLifecycleListener _lifecycle;
   WorkerLeakageAlarm? _alarm;
   late bool _foreground;
   int _destination = 0;
+  final _livePanel = GlobalKey<WorkerLivePanelState>();
+  MaterialPageRoute<void>? _moreShiftRoute;
+
+  ShiftHandoverReceipt? _latestShift;
+  ShiftHandoverReceipt? _recoveredShift;
+  bool _latestShiftFailed = false;
+  bool _loadingLatestShift = true;
+  int _latestShiftRequest = 0;
+  bool _retryingShift = false;
+  bool _retryShiftAgain = false;
+  WorkerLiveConnection? _lastConnection;
+  bool _lastAlertsOffline = false;
 
   @override
   void initState() {
     super.initState();
     _foreground = _isForeground(WidgetsBinding.instance.lifecycleState);
+    final monitoring = context.read<WorkerMonitoringController>().state;
+    _lastConnection = monitoring.connection;
+    _lastAlertsOffline =
+        monitoring.alerts.failure?.kind == FailureKind.connection;
+    unawaited(_loadLatestShift());
+    unawaited(_retryPendingShift());
     if (widget.createLeakageAudio case final create?) {
       _alarm = WorkerLeakageAlarm(create(), requiresActivation: kIsWeb);
       _syncAlarm(context.read<WorkerMonitoringController>().state);
     }
     _lifecycle = AppLifecycleListener(
-      onResume: () => context.read<WorkerMonitoringController>().refresh(),
+      onResume: _refreshDashboard,
       onStateChange: (lifecycleState) {
         final foreground = _isForeground(lifecycleState);
         if (_foreground == foreground) return;
@@ -76,6 +98,279 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
     _lifecycle.dispose();
     _alarm?.dispose();
     super.dispose();
+  }
+
+  Future<void> _refreshDashboard() async {
+    final monitoring = context.read<WorkerMonitoringController>();
+    await Future.wait([
+      monitoring.refresh(),
+      if (_livePanel.currentState case final panel?) panel.refresh(),
+      _loadLatestShift(),
+      _retryPendingShift(),
+    ]);
+  }
+
+  Future<void> _loadLatestShift() async {
+    final request = ++_latestShiftRequest;
+    setState(() => _loadingLatestShift = true);
+    try {
+      final history = await widget.shifts.loadHistory(pageSize: 1);
+      if (!mounted || request != _latestShiftRequest) return;
+      setState(() {
+        _latestShift = history.items.firstOrNull;
+        _latestShiftFailed = false;
+      });
+    } on AppFailure catch (failure) {
+      if (!mounted || request != _latestShiftRequest) return;
+      if (!_endShiftSessionIfNeeded(failure)) {
+        setState(() => _latestShiftFailed = true);
+      }
+    } finally {
+      if (mounted && request == _latestShiftRequest) {
+        setState(() => _loadingLatestShift = false);
+      }
+    }
+  }
+
+  Future<void> _retryPendingShift() async {
+    if (_retryingShift) {
+      _retryShiftAgain = true;
+      return;
+    }
+    _retryingShift = true;
+    try {
+      final receipt = await widget.shifts.retryPending();
+      if (!mounted || receipt == null) return;
+      setState(() => _recoveredShift = receipt);
+      unawaited(_loadLatestShift());
+    } on AppFailure catch (failure) {
+      // The repository retains the original draft if the retry is unconfirmed.
+      if (mounted) _endShiftSessionIfNeeded(failure);
+    } finally {
+      _retryingShift = false;
+      if (mounted && _retryShiftAgain) {
+        _retryShiftAgain = false;
+        unawaited(_retryPendingShift());
+      }
+    }
+  }
+
+  bool _endShiftSessionIfNeeded(AppFailure failure) {
+    if (failure.kind != FailureKind.sessionExpired &&
+        failure.kind != FailureKind.accountInactive) {
+      return false;
+    }
+    widget.onSessionEnded(failure);
+    return true;
+  }
+
+  void _openAlertHistory() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            WorkerAlertHistoryScreen(onSessionEnded: widget.onSessionEnded),
+      ),
+    );
+  }
+
+  Widget _alertsSection(
+    WorkerMonitoringState state,
+    Map<String, String> equipmentNames, {
+    VoidCallback? onHistory,
+  }) => WorkerAlertsSection(
+    result: state.alerts,
+    equipmentNames: equipmentNames,
+    loading: state.loading,
+    onRefresh: context.read<WorkerMonitoringController>().refresh,
+    onHistory: onHistory,
+    onOpen: (alert) => Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => WorkerAlertDetail(
+          initialAlert: alert,
+          onSessionEnded: widget.onSessionEnded,
+          statusNotices: (state) =>
+              _statusNotices(state, _equipmentNames(state.layout.data)),
+        ),
+      ),
+    ),
+    liveDisconnected: state.connection == WorkerLiveConnection.disconnected,
+  );
+
+  void _openShiftHistory() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => WorkerShiftHistoryScreen(
+          repository: widget.shifts,
+          onSessionEnded: widget.onSessionEnded,
+        ),
+      ),
+    );
+  }
+
+  void openMore() {
+    if (!mounted) return;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) =>
+            BlocBuilder<WorkerMonitoringController, WorkerMonitoringState>(
+              builder: (context, state) => AccountMoreScreen(
+                subtitle: state.layout.data?.name,
+                navigation: GlassNavBar(
+                  index: _moreDestination,
+                  compact: false,
+                  items: _destinations,
+                  featuredIndex: 2,
+                  onChanged: (destination) {
+                    if (destination == _moreDestination) return;
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    _selectDestination(destination);
+                  },
+                ),
+                content: _moreSection(state.layout.data, _openShiftFromMore),
+              ),
+            ),
+      ),
+    );
+  }
+
+  Future<void> _openShiftFromMore() async {
+    final navigator = Navigator.of(context);
+    if (_moreShiftRoute case final previous? when previous.isActive) {
+      navigator.popUntil((route) => identical(route, previous));
+      return;
+    }
+    if (_destination == _shiftDestination) {
+      navigator.popUntil((route) => route.isFirst);
+      return;
+    }
+    final shiftRoute = MaterialPageRoute<void>(
+      builder: (context) =>
+          BlocBuilder<WorkerMonitoringController, WorkerMonitoringState>(
+            builder: (context, state) => Scaffold(
+              bottomNavigationBar: AccountMoreBar.maybeOf(context),
+              appBar: AppBar(title: const Text('Entrega de turno')),
+              floatingActionButton: const WorkerEmergencyButton(),
+              body: SafeArea(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(
+                        16,
+                        16,
+                        16,
+                        WorkerEmergencyButton.scrollClearance,
+                      ),
+                      children: [
+                        ..._statusNotices(
+                          state,
+                          _equipmentNames(state.layout.data),
+                        ),
+                        _shiftSection(state, () {
+                          setState(() => _recoveredShift = null);
+                          final route = ModalRoute.of(context);
+                          if (route?.isCurrent == true) {
+                            navigator.pop();
+                          } else if (route != null && route.isActive) {
+                            navigator.removeRoute(route);
+                          }
+                        }),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+    );
+    _moreShiftRoute = shiftRoute;
+    try {
+      await navigator.push<void>(shiftRoute);
+    } finally {
+      if (identical(_moreShiftRoute, shiftRoute)) _moreShiftRoute = null;
+    }
+  }
+
+  Widget _moreSection(StoreLayout? layout, VoidCallback onEndShift) =>
+      AccountMoreSection(
+        account: [
+          AccountMoreRow(
+            icon: Icons.person_outline,
+            title: widget.workerName,
+            subtitle: 'Cuenta del trabajador',
+          ),
+          AccountMoreRow(
+            icon: Icons.store_outlined,
+            title: 'Local asignado',
+            subtitle: layout?.name ?? 'Sin información del local',
+          ),
+          const AccountMoreRow(
+            icon: Icons.lock_outline,
+            title: 'Acceso a Electrolink',
+            subtitle: 'DNI y PIN',
+          ),
+        ],
+        activity: [
+          AccountMoreRow(
+            icon: Icons.notifications_outlined,
+            title: 'Historial de alertas',
+            subtitle: 'Alertas anteriores y archivadas',
+            onTap: _openAlertHistory,
+          ),
+          AccountMoreRow(
+            icon: Icons.history,
+            title: 'Historial de turnos',
+            subtitle: 'Revisa tus cierres de turno',
+            onTap: _openShiftHistory,
+          ),
+          AccountMoreRow(
+            icon: Icons.assignment_outlined,
+            title: 'Terminar mi turno',
+            subtitle: 'Registra tu entrega de turno',
+            onTap: onEndShift,
+          ),
+        ],
+        onSignOut: widget.onSignOut,
+      );
+
+  Widget _shiftSection(WorkerMonitoringState state, VoidCallback onFinished) =>
+      WorkerShiftSection(
+        repository: widget.shifts,
+        onSessionEnded: widget.onSessionEnded,
+        recoveredReceipt: _recoveredShift,
+        onRecorded: _loadLatestShift,
+        onFinished: onFinished,
+        workerName: widget.workerName,
+        activeAlerts:
+            state.connection == WorkerLiveConnection.disconnected ||
+                state.alerts.failure != null
+            ? null
+            : state.alerts.data?.items,
+      );
+
+  Widget _latestShiftSection(BuildContext context) {
+    final receipt = _latestShift;
+    final history = TextButton(
+      onPressed: _openShiftHistory,
+      child: const Text('Ver historial de turnos'),
+    );
+    if (receipt != null && !_latestShiftFailed) {
+      return WorkerShiftSummary(
+        title: 'Último cierre',
+        receipt: receipt,
+        action: history,
+      );
+    }
+    return WorkerNotice(
+      icon: Icons.history_rounded,
+      title: 'Último cierre',
+      message: _latestShiftFailed
+          ? 'No se pudo consultar el último cierre.'
+          : _loadingLatestShift
+          ? 'Consultando el último cierre…'
+          : 'Todavía no hay cierres registrados.',
+      action: history,
+    );
   }
 
   bool _isForeground(AppLifecycleState? state) =>
@@ -186,6 +481,33 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
     }
   }
 
+  void _selectDestination(int destination) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (destination == 2) {
+      final state = context.read<WorkerMonitoringController>().state;
+      final layout = state.layout.data;
+      if (layout != null && _equipmentNames(layout).isNotEmpty) {
+        _report(layout);
+      } else {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(switch (state.layout) {
+                (data: _, failure: final _?) =>
+                  'Actualiza los equipos para poder reportar.',
+                (data: null, failure: null) =>
+                  'Espera a que se carguen los equipos.',
+                _ => 'El local aún no tiene equipos registrados.',
+              }),
+            ),
+          );
+      }
+      return;
+    }
+    setState(() => _destination = destination);
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<WorkerMonitoringController>();
@@ -196,42 +518,39 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
     final equipmentNames = _equipmentNames(layout);
 
     final wide = MediaQuery.sizeOf(context).width >= 840;
+    final showingAlerts = _destination == _alertsDestination;
     final showingShift = _destination == _shiftDestination;
+    final showingPanel = _destination == 0 && controller.telemetry != null;
+    final showingMore = _destination == _moreDestination;
+    final useLightHeader = showingPanel || showingAlerts || showingMore;
     final selectedTab = showingShift ? 0 : _destination;
     final selectedLabel = showingShift
         ? 'Entrega de turno'
+        : showingPanel
+        ? 'Panel en Vivo'
         : _destinations[selectedTab].label;
     final theme = Theme.of(context);
     final tokens = ElectroTokens.of(context);
 
-    void select(int destination) {
-      FocusManager.instance.primaryFocus?.unfocus();
-      if (destination == 2) {
-        if (layout != null && equipmentNames.isNotEmpty) {
-          _report(layout);
-        } else {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(switch (state.layout) {
-                  (data: _, failure: final _?) =>
-                    'Actualiza los equipos para poder reportar.',
-                  (data: null, failure: null) =>
-                    'Espera a que se carguen los equipos.',
-                  _ => 'El local aún no tiene equipos registrados.',
-                }),
-              ),
-            );
-        }
-        return;
-      }
-      setState(() => _destination = destination);
-    }
+    final select = _selectDestination;
 
     return BlocListener<WorkerMonitoringController, WorkerMonitoringState>(
       listener: (context, state) {
         _syncAlarm(state);
+        final reconnected =
+            state.connection == WorkerLiveConnection.connected &&
+            _lastConnection != WorkerLiveConnection.connected;
+        final readingsRecovered =
+            _lastAlertsOffline &&
+            state.alerts.failure == null &&
+            state.alerts.data != null;
+        _lastConnection = state.connection;
+        _lastAlertsOffline =
+            state.alerts.failure?.kind == FailureKind.connection;
+        if (reconnected || readingsRecovered) {
+          unawaited(_retryPendingShift());
+          unawaited(_loadLatestShift());
+        }
         for (final failure in [state.alerts.failure, state.layout.failure]) {
           if (failure != null &&
               (failure.kind == FailureKind.sessionExpired ||
@@ -252,13 +571,17 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                       true),
         ),
         appBar: AppBar(
-          flexibleSpace: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppColors.darkNavy, AppColors.headerTint],
-              ),
-            ),
-          ),
+          backgroundColor: useLightHeader ? AppColors.appBarBg : null,
+          foregroundColor: useLightHeader ? AppColors.darkNavy : null,
+          flexibleSpace: useLightHeader
+              ? null
+              : DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [AppColors.darkNavy, AppColors.headerTint],
+                    ),
+                  ),
+                ),
           leading: showingShift ? BackButton(onPressed: () => select(0)) : null,
           toolbarHeight: 28 + MediaQuery.textScalerOf(context).scale(48),
           title: Column(
@@ -270,7 +593,9 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  color: theme.colorScheme.onPrimary,
+                  color: useLightHeader
+                      ? AppColors.darkNavy
+                      : theme.colorScheme.onPrimary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -282,7 +607,9 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.lightBlueText,
+                    color: useLightHeader
+                        ? AppColors.idText
+                        : AppColors.lightBlueText,
                   ),
                 ),
               ),
@@ -290,7 +617,7 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
           ),
           actions: [
             IconButton(
-              onPressed: state.loading ? null : controller.refresh,
+              onPressed: state.loading ? null : _refreshDashboard,
               tooltip: 'Actualizar datos',
               icon: const Icon(Icons.refresh_rounded),
             ),
@@ -348,7 +675,7 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                 ],
                 Expanded(
                   child: RefreshIndicator(
-                    onRefresh: controller.refresh,
+                    onRefresh: _refreshDashboard,
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 640),
@@ -410,31 +737,41 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                                       CrossAxisAlignment.stretch,
                                   children: [
                                     if (_destination == 0) ...[
-                                      WorkerAlertsSection(
-                                        result: state.alerts,
-                                        equipmentNames: equipmentNames,
-                                        loading: state.loading,
-                                        onRefresh: controller.refresh,
-                                        onOpen: (alert) =>
-                                            Navigator.of(context).push<void>(
-                                              MaterialPageRoute<void>(
-                                                builder: (_) =>
-                                                    WorkerAlertDetail(
-                                                      initialAlert: alert,
-                                                      onSessionEnded:
-                                                          widget.onSessionEnded,
-                                                      statusNotices: (state) =>
-                                                          _statusNotices(
-                                                            state,
-                                                            _equipmentNames(
-                                                              state.layout.data,
-                                                            ),
-                                                          ),
-                                                    ),
-                                              ),
+                                      if (controller.telemetry
+                                          case final telemetry?) ...[
+                                        WorkerLivePanel(
+                                          key: _livePanel,
+                                          repository: telemetry,
+                                          storeId: controller.storeId,
+                                          criticalAlerts:
+                                              state.alerts.failure == null
+                                              ? state.alerts.data?.items
+                                                    .where(
+                                                      (item) => item.isCritical,
+                                                    )
+                                                    .length
+                                              : null,
+                                        ),
+                                        SizedBox(height: tokens.sectionGap),
+                                      ],
+                                      _alertsSection(state, equipmentNames),
+                                      if (_recoveredShift != null) ...[
+                                        SizedBox(height: tokens.gap),
+                                        WorkerNotice(
+                                          icon: Icons
+                                              .assignment_turned_in_outlined,
+                                          title: 'Cierre pendiente registrado',
+                                          tone: WorkerNoticeTone.success,
+                                          live: true,
+                                          action: TextButton(
+                                            onPressed: () =>
+                                                select(_shiftDestination),
+                                            child: const Text(
+                                              'Ver comprobante',
                                             ),
-                                        liveDisconnected: liveDisconnected,
-                                      ),
+                                          ),
+                                        ),
+                                      ],
                                       SizedBox(height: tokens.sectionGap),
                                       const SectionHeader(
                                         '¿Qué vas a hacer?',
@@ -465,6 +802,8 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                                             'Deja una nota para quien sigue',
                                         onTap: () => select(_shiftDestination),
                                       ),
+                                      SizedBox(height: tokens.sectionGap),
+                                      _latestShiftSection(context),
                                     ] else if (_destination == 1)
                                       WorkerEquipmentSection(
                                         result: state.layout,
@@ -514,37 +853,24 @@ class _WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                                             ),
                                           ),
                                       ],
-                                    ] else if (_destination == 4) ...[
-                                      WorkerNotice(
-                                        icon: Icons.account_circle_outlined,
-                                        title: widget.workerName,
-                                        message: layout?.name,
-                                        prominent: true,
-                                      ),
-                                      const SizedBox(height: 12),
-                                      _WorkerAction(
-                                        icon: Icons.assignment_outlined,
-                                        title: 'Terminar mi turno',
-                                        onTap: () => select(_shiftDestination),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      OutlinedButton.icon(
-                                        onPressed: widget.onSignOut,
-                                        icon: const Icon(Icons.logout_rounded),
-                                        label: const Text('Cerrar sesión'),
-                                      ),
-                                    ] else
-                                      WorkerShiftSection(
-                                        repository: widget.shifts,
-                                        onSessionEnded: widget.onSessionEnded,
-                                        onFinished: () =>
-                                            setState(() => _destination = 0),
-                                        workerName: widget.workerName,
-                                        activeAlerts:
-                                            liveDisconnected ||
-                                                state.alerts.failure != null
-                                            ? null
-                                            : state.alerts.data?.items,
+                                    ] else if (showingAlerts)
+                                      _alertsSection(
+                                        state,
+                                        equipmentNames,
+                                        onHistory: _openAlertHistory,
+                                      )
+                                    else if (showingMore)
+                                      _moreSection(
+                                        layout,
+                                        () => select(_shiftDestination),
+                                      )
+                                    else
+                                      _shiftSection(
+                                        state,
+                                        () => setState(() {
+                                          _recoveredShift = null;
+                                          _destination = 0;
+                                        }),
                                       ),
                                   ],
                                 ),
@@ -599,7 +925,9 @@ class _WorkerAction extends StatelessWidget {
   }
 }
 
-const _shiftDestination = 5;
+const _alertsDestination = 4;
+const _moreDestination = 5;
+const _shiftDestination = 6;
 
 const _destinations = [
   NavigationDestination(
@@ -630,5 +958,10 @@ const _destinations = [
     selectedIcon: Icon(Icons.cleaning_services_rounded),
     label: 'Limpieza',
   ),
-  NavigationDestination(icon: Icon(Icons.menu_rounded), label: 'Más'),
+  NavigationDestination(
+    icon: Icon(Icons.notifications_outlined),
+    selectedIcon: Icon(Icons.notifications_rounded),
+    label: 'Alertas',
+  ),
+  accountMoreDestination,
 ];

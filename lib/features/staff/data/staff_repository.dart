@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+
+import '../../telemetry/telemetry_data.dart';
 import '../domain/staff_models.dart';
 import 'staff_api.dart';
 
@@ -47,6 +50,159 @@ class StaffRepository {
     );
     return StaffAlert.fromJson(response.data!);
   }
+
+  Future<StaffAlert> alertDetail(
+    String storeId,
+    StaffEquipment equipment,
+    StaffAlert alert,
+  ) async {
+    final detail = StaffAlert.fromJson(
+      await _get(
+        '${equipmentPath(storeId, equipment)}/alerts/${Uri.encodeComponent(alert.id)}',
+      ),
+    );
+    if (detail.id != alert.id || detail.equipmentId != equipment.id) {
+      throw const FormatException('Unexpected alert');
+    }
+    return detail;
+  }
+
+  Future<StaffAlertResolution> resolveAlert(
+    StaffAlert alert,
+    String notes,
+  ) async {
+    try {
+      final response = await api.dio.post<Json>(
+        '/api/v1/alerts/${Uri.encodeComponent(alert.id)}/resolve',
+        data: notes.isEmpty ? null : {'notes': notes},
+      );
+      final data = response.data;
+      if (data?['id'] != alert.id ||
+          data?['equipmentId'] != alert.equipmentId ||
+          data?['status'] != 'RESOLVED') {
+        throw const FormatException('Alert resolution not confirmed');
+      }
+      return StaffAlertResolution.resolved;
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 409) {
+        return StaffAlertResolution.alreadyResolved;
+      }
+      rethrow;
+    }
+  }
+
+  Future<StaffAlertReading?> alertReading(
+    String storeId,
+    StaffEquipment equipment,
+    StaffAlert alert,
+  ) async {
+    final capturedAt = alert.capturedAt;
+    final readingId = alert.readingId;
+    if (capturedAt == null || readingId == null || readingId.isEmpty) {
+      return null;
+    }
+    final critical = alert.severity == 'CRITICAL';
+    final field = switch (alert.type) {
+      'HIGH_TEMPERATURE' => (
+        label: 'Temperatura registrada',
+        metric: 'temperatureCelsius',
+        unit: '°C',
+        limit: critical ? 'maxTemperatureCelsius' : 'warningTemperatureCelsius',
+      ),
+      'CURRENT_LEAKAGE' => (
+        label: 'Fuga registrada',
+        metric: 'leakageCurrentAmps',
+        unit: 'A',
+        limit: critical ? 'alertLimitAmps' : 'normalLimitAmps',
+      ),
+      'OVERCURRENT' => (
+        label: 'Corriente registrada',
+        metric: 'current',
+        unit: 'A',
+        limit: 'maxCurrentAmps',
+      ),
+      _ => null,
+    };
+    if (field == null) return null;
+
+    final path = equipmentPath(storeId, equipment);
+    final data = await _get(
+      '$path/measurements',
+      query: {
+        'from': capturedAt.toIso8601String(),
+        'to': capturedAt.add(const Duration(milliseconds: 1)).toIso8601String(),
+        'pageSize': 100,
+      },
+    );
+    for (final row in jsonItems(data['items'])) {
+      final value = row[field.metric];
+      final time = row['capturedAtUtc'];
+      if (row['readingId'] != readingId ||
+          time is! String ||
+          DateTime.tryParse(time) != capturedAt ||
+          value is! num ||
+          !value.isFinite) {
+        continue;
+      }
+      num? currentLimit;
+      try {
+        final limit = (await _get('$path/thresholds'))[field.limit];
+        if (limit is num && limit.isFinite) currentLimit = limit;
+      } on Exception {
+        // The reading remains usable without the current threshold.
+      }
+      return (
+        label: field.label,
+        unit: field.unit,
+        value: value,
+        currentLimit: currentLimit,
+        capturedAt: capturedAt,
+      );
+    }
+    return null;
+  }
+
+  Future<EquipmentTelemetry> telemetry(
+    String storeId,
+    StaffEquipment equipment,
+  ) async {
+    final path = equipmentPath(storeId, equipment);
+    final results = await Future.wait([
+      _get('$path/telemetry'),
+      _get('$path/risk-level'),
+    ]);
+    final live = results[0];
+    final risk = results[1];
+    if (live['equipmentId'] != equipment.id ||
+        risk['equipmentId'] != equipment.id) {
+      throw const FormatException('Response belongs to a different equipment');
+    }
+    final supervised =
+        (live['state'] == 'NORMAL' || live['state'] == 'ANOMALY') &&
+        risk['riskLevel'] != 'DISCONNECTED';
+    return EquipmentTelemetry.fromJson({
+      ...risk,
+      'isSupervised': supervised,
+      'doNotOperate': risk['riskLevel'] == 'CRITICAL_RISK',
+      'lastReading': supervised ? live['lastMeasurement'] : null,
+    });
+  }
+
+  Future<VoltageSeries> voltageHistory(
+    String storeId,
+    StaffEquipment equipment,
+    DateTime from,
+    DateTime to,
+  ) async => VoltageSeries.fromJson(
+    await _get(
+      '${equipmentPath(storeId, equipment)}/measurements/series',
+      query: {
+        'from': from.toUtc().toIso8601String(),
+        'to': to.toUtc().toIso8601String(),
+        'buckets': 120,
+      },
+    ),
+  );
 
   Future<StaffEquipmentDetail> detail(
     String storeId,

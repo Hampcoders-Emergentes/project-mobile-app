@@ -18,6 +18,127 @@ import 'package:mobile_app_electrolink/main.dart';
 
 void main() {
   testWidgets(
+    'Reconnection sends the pending shift and updates the home and history',
+    (tester) async {
+      final changes = StreamController<WorkerAlertsEvent>();
+      final shifts = _Shifts()..notes = 'Revisar el horno antes de abrir';
+      final monitoring = _Monitoring()
+        ..emptyAlerts = true
+        ..changes = changes.stream;
+      await tester.pumpElectroLink(
+        ElectroLinkApp(
+          auth: _Auth()..session = _worker,
+          monitoring: monitoring,
+          reports: _Reports(),
+          shifts: (_) => shifts,
+        ),
+      );
+      expect(shifts.returnedReceipt, isFalse);
+      changes.add(const WorkerAlertsConnectionChanged(connected: false));
+      await tester.pumpAndSettle();
+      shifts.canRecover = true;
+      changes.add(const WorkerAlertsConnectionChanged(connected: true));
+      await tester.pumpAndSettle();
+      expect(shifts.returnedReceipt, isTrue);
+      expect(find.text('Cierre pendiente registrado'), findsOneWidget);
+      final receipt = find.text('Ver comprobante');
+      await tester.ensureVisible(receipt);
+      await tester.tap(receipt);
+      await tester.pumpAndSettle();
+      expect(find.text('Cierre de turno registrado'), findsOneWidget);
+      expect(find.text('Freidora demo'), findsOneWidget);
+      final equipment = find.text('Ver equipos del cierre');
+      await tester.ensureVisible(equipment);
+      await tester.tap(equipment);
+      await tester.pumpAndSettle();
+      expect(find.text('Horno demo'), findsOneWidget);
+
+      final returnToAlerts = find.text('Volver a alertas');
+      await tester.scrollUntilVisible(
+        returnToAlerts.hitTestable(),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(returnToAlerts);
+      await tester.pumpAndSettle();
+      expect(shifts.notes, isNull);
+
+      final history = find.text('Ver historial de turnos');
+      await tester.scrollUntilVisible(
+        history.hitTestable(),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.textContaining('Revisar el horno antes de abrir'),
+        findsOneWidget,
+      );
+      await tester.tap(history);
+      await tester.pumpAndSettle();
+      expect(find.text('Historial de turnos'), findsOneWidget);
+      expect(find.text('Ana Demo'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      unawaited(changes.close());
+      await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'Worker archives, undoes, and restores a resolved history alert',
+    (tester) async {
+      final monitoring = _Monitoring();
+      await tester.pumpElectroLink(
+        ElectroLinkApp(
+          auth: _Auth()..session = _worker,
+          monitoring: monitoring,
+          reports: _Reports(),
+          shifts: _shifts,
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.more_horiz));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Historial de alertas'));
+      await tester.pumpAndSettle();
+      expect(
+        monitoring.historyFilters.first,
+        WorkerAlertHistoryFilter.unarchived,
+      );
+      expect(find.text('Archivar'), findsOneWidget);
+
+      await tester.tap(find.text('Archivar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Alerta archivada'), findsOneWidget);
+      expect(find.text('Archivar'), findsNothing);
+      await tester.tap(find.text('Deshacer'));
+      await tester.pumpAndSettle();
+      expect(find.text('Alerta restaurada'), findsOneWidget);
+      expect(find.text('Archivar'), findsOneWidget);
+
+      await tester.tap(find.text('Archivar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Archivadas'));
+      await tester.pumpAndSettle();
+      expect(monitoring.historyFilters.last, WorkerAlertHistoryFilter.archived);
+      expect(find.text('Restaurar'), findsOneWidget);
+      await tester.tap(find.text('Restaurar'));
+      await tester.pumpAndSettle();
+      expect(find.text('No hay alertas archivadas.'), findsOneWidget);
+
+      await tester.tap(find.text('Historial'));
+      await tester.pumpAndSettle();
+      expect(find.text('Archivar'), findsOneWidget);
+      expect(monitoring.archiveWrites, [
+        ('history-resolved', true),
+        ('history-resolved', false),
+        ('history-resolved', true),
+        ('history-resolved', false),
+      ]);
+      expect(monitoring.alertReads, 1);
+    },
+  );
+
+  testWidgets(
     'Worker joins manually after camera denial and opens monitoring',
     (tester) async {
       const camera = MethodChannel(
@@ -116,7 +237,7 @@ void main() {
       for (final (icon, heading) in [
         (Icons.inventory_2_outlined, 'Áreas y equipos'),
         (Icons.cleaning_services_outlined, 'Áreas del local'),
-        (Icons.menu_rounded, _worker.fullName),
+        (Icons.more_horiz, _worker.fullName),
       ]) {
         await tester.tap(
           find.descendant(
@@ -217,7 +338,13 @@ void main() {
     expect(shifts.notes, 'Revisar freidora');
     expect(find.text('Cierre de turno registrado'), findsOneWidget);
 
-    await tester.tap(find.text('Volver a alertas'));
+    final backToAlerts = find.text('Volver a alertas');
+    await tester.scrollUntilVisible(
+      backToAlerts.hitTestable(),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(backToAlerts);
     await tester.pumpAndSettle();
     expect(shifts.notes, isNull);
     expect(find.text('Alertas activas'), findsOneWidget);
@@ -749,6 +876,14 @@ WorkerShiftRepository _shifts(WorkerSession _) => _Shifts();
 
 class _Shifts implements WorkerShiftRepository {
   String? notes;
+  bool canRecover = false;
+  bool returnedReceipt = false;
+  ShiftHandoverReceipt? latest;
+
+  @override
+  Future<WorkerShiftPage> loadHistory({int page = 1, int pageSize = 20}) async {
+    return (items: [?latest], nextPage: null);
+  }
 
   @override
   Future<String?> pendingNotes() async => notes;
@@ -756,13 +891,30 @@ class _Shifts implements WorkerShiftRepository {
   @override
   Future<ShiftHandoverReceipt> submit(String notes) async {
     this.notes = notes;
-    return (
+    return latest = ShiftHandoverReceipt(
       id: 'handover-test',
       shiftDate: '2026-11-30',
       criticalAlerts: 0,
       otherAlerts: 0,
       managerNotified: false,
+      workerName: 'Ana Demo',
+      notes: notes,
+      equipment: const [
+        ShiftEquipmentSnapshot(
+          name: 'Freidora demo',
+          riskLevel: 'CRITICAL_RISK',
+        ),
+        ShiftEquipmentSnapshot(name: 'Horno demo', operationalState: 'NORMAL'),
+      ],
     );
+  }
+
+  @override
+  Future<ShiftHandoverReceipt?> retryPending() async {
+    final pending = notes;
+    if (!canRecover || returnedReceipt || pending == null) return null;
+    returnedReceipt = true;
+    return submit(pending);
   }
 
   @override
@@ -873,6 +1025,62 @@ class _Monitoring implements WorkerMonitoringRepository {
   int snapshotSequence = 1;
   int alertReads = 0;
   String? acknowledgedId;
+
+  final historyFilters = <WorkerAlertHistoryFilter>[];
+  final archiveWrites = <(String, bool)>[];
+  bool _archived = false;
+
+  @override
+  Future<WorkerAlertHistoryPage> loadAlertHistory(
+    WorkerAlertHistoryFilter filter, {
+    int page = 1,
+  }) async {
+    historyFilters.add(filter);
+    final items = [
+      if (_archived == (filter == WorkerAlertHistoryFilter.archived))
+        const WorkerAlert(
+          id: 'history-resolved',
+          equipmentId: 'equipment-1',
+          kind: AlertKind.overvoltage,
+          status: AlertStatus.resolved,
+          isCritical: false,
+        ),
+      if (filter != WorkerAlertHistoryFilter.archived)
+        for (final status in [
+          AlertStatus.open,
+          AlertStatus.acknowledged,
+          AlertStatus.assigned,
+        ])
+          WorkerAlert(
+            id: 'history-${status.name}',
+            equipmentId: 'equipment-1',
+            kind: AlertKind.manualReport,
+            status: status,
+            isCritical: false,
+          ),
+    ];
+    return WorkerAlertHistoryPage(
+      items: items,
+      page: page,
+      pageSize: 20,
+      totalItems: items.length,
+      totalPages: items.isEmpty ? 0 : 1,
+    );
+  }
+
+  @override
+  Future<WorkerAlertArchiveOutcome> archiveAlert(String alertId) async {
+    archiveWrites.add((alertId, true));
+    _archived = true;
+    return WorkerAlertArchiveOutcome.updated;
+  }
+
+  @override
+  Future<WorkerAlertArchiveOutcome> restoreAlert(String alertId) async {
+    archiveWrites.add((alertId, false));
+    _archived = false;
+    return WorkerAlertArchiveOutcome.updated;
+  }
 
   @override
   Future<bool> acknowledgeAlert(String alertId) async {

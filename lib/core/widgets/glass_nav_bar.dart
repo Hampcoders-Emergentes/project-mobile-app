@@ -14,6 +14,7 @@ class GlassNavBar extends StatelessWidget {
     required this.onChanged,
     required this.items,
     this.featuredIndex,
+    this.showAllLabels = false,
   });
 
   static const height =
@@ -24,6 +25,7 @@ class GlassNavBar extends StatelessWidget {
   final int index;
   final int? featuredIndex;
   final bool compact;
+  final bool showAllLabels;
   final ValueChanged<int> onChanged;
   final List<NavigationDestination> items;
 
@@ -120,7 +122,7 @@ class GlassNavBar extends StatelessWidget {
     final colors = theme.colorScheme;
     final item = items[itemIndex];
     final selected = itemIndex == index;
-    final showLabel = selected && !compact;
+    final showLabel = !compact && (selected || showAllLabels);
     final tokens = ElectroTokens.of(context);
     final icon = IconTheme(
       data: IconThemeData(
@@ -167,7 +169,9 @@ class GlassNavBar extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.onPrimaryContainer,
+                          color: selected
+                              ? colors.onPrimaryContainer
+                              : colors.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

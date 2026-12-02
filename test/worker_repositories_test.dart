@@ -167,6 +167,14 @@ void main() {
     'An interrupted shift handover reuses its payload and key after reopening',
     () async {
       final sent = <({String? key, Map<String, Object?> body})>[];
+      const equipment = [
+        {
+          'name': 'Freidora demo',
+          'areaName': 'Cocina',
+          'riskLevel': 'CRITICAL_RISK',
+          'operationalState': 'ANOMALY',
+        },
+      ];
       final options = RequestOptions(
         path: '/api/v1/workers/me/shift-handovers',
       );
@@ -191,10 +199,40 @@ void main() {
                   'activeCriticalAlerts': 2,
                   'activeNonCriticalAlerts': 1,
                   'managerNotified': true,
+                  'equipment': equipment,
                 },
               );
             },
             storage,
+            get: (path) async {
+              final uri = Uri.parse(path);
+              expect(uri.path, options.path);
+              expect(uri.queryParameters, {'page': '2', 'pageSize': '20'});
+              return Response<Object?>(
+                requestOptions: RequestOptions(path: path),
+                statusCode: 200,
+                data: {
+                  'page': 2,
+                  'pageSize': 20,
+                  'totalPages': 3,
+                  'totalItems': 41,
+                  'items': [
+                    {
+                      'id': 'handover-first',
+                      'storeId': 'store-1',
+                      'workerName': 'Ana Demo',
+                      'shiftDate': '2026-12-01',
+                      'recordedAtUtc': '2026-12-01T14:00:00Z',
+                      'activeCriticalAlerts': 2,
+                      'activeNonCriticalAlerts': 1,
+                      'managerNotified': true,
+                      'notes': 'Revisar la freidora',
+                      'equipment': equipment,
+                    },
+                  ],
+                },
+              );
+            },
             environment: 'https://example.test',
             workerId: worker,
             storeId: 'store-1',
@@ -212,12 +250,22 @@ void main() {
       );
       final reopened = repository('worker-1');
       expect(await reopened.pendingNotes(), 'Revisar la freidora');
-      expect(await repository('worker-2').pendingNotes(), isNull);
+      expect(await repository('worker-2').retryPending(), isNull);
+      expect(sent, hasLength(1));
 
-      final receipt = await reopened.submit('Notas para otro cierre');
+      final receipt = (await reopened.retryPending())!;
       expect(receipt.id, 'handover-first');
       expect(receipt.criticalAlerts, 2);
       expect(receipt.managerNotified, isTrue);
+      expect(receipt.equipment.single.needsAttention, isTrue);
+      expect(await reopened.retryPending(), isNull);
+      expect(await reopened.submit('Notas para otro cierre'), same(receipt));
+      expect(sent, hasLength(2));
+      final history = await reopened.loadHistory(page: 2);
+      expect(history.nextPage, 3);
+      expect(history.items.single.workerName, 'Ana Demo');
+      expect(history.items.single.recordedAt, DateTime.utc(2026, 12, 1, 14));
+      expect(history.items.single.notes, 'Revisar la freidora');
       expect(sent.first.key, isNotEmpty);
       expect(sent.last.key, sent.first.key);
       expect(sent.last.body, sent.first.body);
@@ -398,6 +446,84 @@ void main() {
   );
 
   test(
+    'Worker history filters and archive verbs follow the paginated API',
+    () async {
+      final filters = <String>[];
+      final writes = <(String, String)>[];
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+        ..httpClientAdapter = HttpStub((request) async {
+          if (request.method == 'GET') {
+            expect(request.uri.path, '/api/v1/workers/me/alerts');
+            final query = request.uri.queryParameters;
+            filters.add(query['archived']!);
+            expect(query['page'], '2');
+            expect(query['pageSize'], '20');
+            return jsonResponse({
+              'items': [
+                {
+                  'id': 'alert-1',
+                  'equipmentId': 'equipment-1',
+                  'status': 'RESOLVED',
+                  'severity': 'CRITICAL',
+                  'anomalyType': 'CURRENT_LEAKAGE',
+                  'isCriticalLeakage': true,
+                  'resolvedAtUtc': '2026-12-01T13:45:00Z',
+                },
+              ],
+              'page': 2,
+              'pageSize': 20,
+              'totalItems': 41,
+              'totalPages': 3,
+            });
+          }
+          writes.add((request.method, request.path));
+          expect(request.data, isNull);
+          return switch (request.path.split('/')[6]) {
+            'missing' => jsonResponse({'errorCode': 'RESOURCE_NOT_FOUND'}, 404),
+            'active' => jsonResponse({'errorCode': 'ALERT_NOT_RESOLVED'}, 409),
+            _ => jsonResponse({'id': 'alert-1'}),
+          };
+        });
+      final monitoring = HttpWorkerMonitoringRepository(
+        (path) => dio.get<Object?>(path),
+        authorizedPost: (path) => dio.post<Object?>(path),
+        authorizedDelete: (path) => dio.delete<Object?>(path),
+      );
+      for (final filter in WorkerAlertHistoryFilter.values) {
+        final result = await monitoring.loadAlertHistory(filter, page: 2);
+        expect(result.hasNextPage, isTrue);
+        expect(result.totalItems, 41);
+        expect(result.items.single.status, AlertStatus.resolved);
+        expect(
+          result.items.single.resolvedAt,
+          DateTime.utc(2026, 12, 1, 13, 45),
+        );
+      }
+      expect(filters, ['false', 'true', 'all']);
+      expect(
+        await monitoring.archiveAlert('alert-1'),
+        WorkerAlertArchiveOutcome.updated,
+      );
+      expect(
+        await monitoring.restoreAlert('alert-1'),
+        WorkerAlertArchiveOutcome.updated,
+      );
+      expect(
+        await monitoring.archiveAlert('active'),
+        WorkerAlertArchiveOutcome.notResolved,
+      );
+      expect(
+        await monitoring.restoreAlert('missing'),
+        WorkerAlertArchiveOutcome.missing,
+      );
+      expect(writes.take(2), [
+        ('POST', '/api/v1/workers/me/alerts/alert-1/archive'),
+        ('DELETE', '/api/v1/workers/me/alerts/alert-1/archive'),
+      ]);
+    },
+  );
+
+  test(
     'Monitoring maps the worker alert and rejects a different store',
     () async {
       final monitoring = HttpWorkerMonitoringRepository(
@@ -438,6 +564,7 @@ void main() {
             statusCode: 200,
           );
         },
+        authorizedDelete: (_) async => throw StateError('Unexpected DELETE'),
       );
       expect(await monitoring.acknowledgeAlert('alert-leakage'), isTrue);
 

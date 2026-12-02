@@ -40,7 +40,10 @@ dependencies:
   url_launcher: ^6.3.1
   signalr_core: ^1.1.2
   mobile_scanner: ^7.5.0
+  fl_chart: ^1.3.2
   audioplayers: '>=6.7.1 <6.8.0'
+  file_saver: ^0.4.0
+  qr_flutter: ^4.1.0
 
 dependency_overrides:
   # signalr_core 1.1.2 pins 2.x, whose web dependency is incompatible with mobile_scanner.

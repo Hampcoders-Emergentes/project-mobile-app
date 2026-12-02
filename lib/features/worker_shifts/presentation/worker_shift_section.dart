@@ -4,6 +4,7 @@ import '../../../core/domain/app_failure.dart';
 import '../../../core/theme/worker_notice.dart';
 import '../../worker_monitoring/domain/worker_monitoring_repository.dart';
 import '../domain/worker_shift_repository.dart';
+import 'worker_shift_history_screen.dart';
 
 class WorkerShiftSection extends StatefulWidget {
   const WorkerShiftSection({
@@ -13,11 +14,15 @@ class WorkerShiftSection extends StatefulWidget {
     required this.onFinished,
     required this.workerName,
     required this.activeAlerts,
+    required this.onRecorded,
+    this.recoveredReceipt,
   });
 
   final WorkerShiftRepository repository;
   final ValueChanged<AppFailure> onSessionEnded;
   final VoidCallback onFinished;
+  final VoidCallback onRecorded;
+  final ShiftHandoverReceipt? recoveredReceipt;
   final String workerName;
   final List<WorkerAlert>? activeAlerts;
 
@@ -37,7 +42,14 @@ class _WorkerShiftSectionState extends State<WorkerShiftSection> {
   @override
   void initState() {
     super.initState();
-    _restore();
+    _receipt = widget.recoveredReceipt;
+    if (_receipt == null) _restore();
+  }
+
+  @override
+  void didUpdateWidget(covariant WorkerShiftSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.recoveredReceipt != null) _receipt = widget.recoveredReceipt;
   }
 
   @override
@@ -75,7 +87,10 @@ class _WorkerShiftSectionState extends State<WorkerShiftSection> {
     });
     try {
       final receipt = await widget.repository.submit(_notes.text);
-      if (mounted) setState(() => _receipt = receipt);
+      if (mounted) {
+        setState(() => _receipt = receipt);
+        widget.onRecorded();
+      }
     } on AppFailure catch (failure) {
       if (!mounted) return;
       if (failure.kind == FailureKind.sessionExpired ||
@@ -136,6 +151,11 @@ class _WorkerShiftSectionState extends State<WorkerShiftSection> {
                   : 'Aviso al encargado sin confirmar.',
             ].join('\n'),
             live: true,
+          ),
+          const SizedBox(height: 16),
+          WorkerShiftEquipment(
+            equipment: receipt.equipment,
+            handoverId: receipt.id,
           ),
         ] else if (_ready) ...[
           Text(widget.workerName, style: theme.textTheme.titleMedium),

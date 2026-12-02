@@ -69,6 +69,9 @@ class StaffAlert {
   final String id, equipmentId, type, severity, status;
   final String? description;
   final DateTime createdAt;
+  final DateTime? capturedAt;
+  final String? readingId;
+  final Uri? reportPhoto;
   const StaffAlert(
     this.id,
     this.equipmentId,
@@ -76,8 +79,11 @@ class StaffAlert {
     this.severity,
     this.status,
     this.description,
-    this.createdAt,
-  );
+    this.createdAt, {
+    this.capturedAt,
+    this.readingId,
+    this.reportPhoto,
+  });
   factory StaffAlert.fromJson(Json j) => StaffAlert(
     j['id'] as String,
     j['equipmentId'] as String,
@@ -86,10 +92,35 @@ class StaffAlert {
     j['status'] as String,
     j['description'] as String?,
     _date(j['createdAtUtc']),
+    capturedAt: _optionalDate(j['capturedAtUtc']),
+    readingId: j['readingId'] as String?,
+    reportPhoto: _reportPhoto(j['photos']),
   );
+
+  static DateTime? _optionalDate(Object? value) =>
+      value is String ? DateTime.tryParse(value)?.toUtc() : null;
+
+  static Uri? _reportPhoto(Object? photos) {
+    if (photos is! List) return null;
+    for (final photo in photos) {
+      if (photo is! Map) continue;
+      for (final key in ['thumbnailUrl', 'url']) {
+        final url = photo[key];
+        final uri = url is String ? Uri.tryParse(url) : null;
+        if (uri != null && uri.scheme == 'https' && uri.host.isNotEmpty) {
+          return uri;
+        }
+      }
+    }
+    return null;
+  }
+
+  bool get canResolve =>
+      status == 'OPEN' || status == 'ACKNOWLEDGED' || status == 'ASSIGNED';
   String get title => switch (type) {
     'CURRENT_LEAKAGE' => 'Fuga de corriente',
     'OVERCURRENT' => 'Sobrecorriente',
+    'HIGH_TEMPERATURE' => 'Temperatura elevada',
     'OVERVOLTAGE' => 'Voltaje elevado',
     'UNDERVOLTAGE' => 'Voltaje bajo',
     'MANUAL_REPORT' => 'Reporte del personal',
@@ -103,6 +134,16 @@ class StaffAlert {
     _ => 'Estado desconocido',
   };
 }
+
+enum StaffAlertResolution { resolved, alreadyResolved }
+
+typedef StaffAlertReading = ({
+  String label,
+  String unit,
+  num value,
+  num? currentLimit,
+  DateTime capturedAt,
+});
 
 class StaffAlerts {
   final int critical, nonCritical;

@@ -8,6 +8,21 @@ ActiveWorkerAlerts activeWorkerAlertsFromJson(ApiObject payload) =>
       latestSequence: _sequence(payload['latestSequence']),
     );
 
+WorkerAlertHistoryPage workerAlertHistoryPageFromJson(ApiObject payload) =>
+    WorkerAlertHistoryPage(
+      items: apiList(payload, 'items', workerAlertFromJson),
+      page: _requiredPageNumber(payload, 'page', minimum: 1),
+      pageSize: _requiredPageNumber(payload, 'pageSize', minimum: 1),
+      totalItems: _requiredPageNumber(payload, 'totalItems'),
+      totalPages: _requiredPageNumber(payload, 'totalPages'),
+    );
+
+int _requiredPageNumber(ApiObject payload, String key, {int minimum = 0}) {
+  final value = payload[key];
+  if (value is int && value >= minimum) return value;
+  throw FormatException('Invalid history field: $key');
+}
+
 WorkerAlert workerAlertFromJson(ApiObject item) => WorkerAlert(
   id: _optionalText(item['id']),
   sequence: _sequence(item['sequence']),
@@ -40,6 +55,7 @@ WorkerAlert workerAlertFromJson(ApiObject item) => WorkerAlert(
   },
   capturedAt: _timestamp(item['capturedAtUtc']),
   lastDetectedAt: _timestamp(item['lastDetectedAtUtc']),
+  resolvedAt: _timestamp(item['resolvedAtUtc']),
   repeatCount: switch (item['repeatCount']) {
     final int count when count > 0 => count,
     _ => 0,
