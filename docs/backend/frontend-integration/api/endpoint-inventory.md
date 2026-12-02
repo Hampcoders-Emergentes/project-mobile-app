@@ -108,6 +108,7 @@ Auth meanings and enforcement: [RBAC](../security/rbac-and-machine-auth.md). The
 | GET | `/api/v1/notification-channels` | Bearer, non-worker | Web | [– → ChannelReadiness](store-management/notifications.md) |  |
 | GET | `/api/v1/stores/{storeId}/notification-preferences` | Bearer, store owner | Web | [– → Preferences](store-management/notifications.md) |  |
 | PUT | `/api/v1/stores/{storeId}/notification-preferences` | Bearer, store owner | Web | [{routes} → Preferences](store-management/notifications.md) |  |
+| POST | `/api/v1/stores/{storeId}/notification-routes/test` | Bearer, Manager/Admin/SuperAdmin, store owner | Web | [{channel, recipientEmail?, recipientPhone?} → TestNotificationResult](store-management/notifications.md) |  |
 
 ## Assets
 
@@ -164,6 +165,8 @@ Auth meanings and enforcement: [RBAC](../security/rbac-and-machine-auth.md). The
 | POST | `/api/v1/workers/me/anomaly-reports/{reportId}/photos/upload-url` | Bearer, Worker (report author) | Mobile | [→ ReportPhotoUpload](monitoring/alerts.md#photos-of-an-anomaly-report) |  |
 | POST | `/api/v1/workers/me/anomaly-reports/{reportId}/photos` | Bearer, Worker (report author) | Mobile | [{providerId} → ReportPhoto](monitoring/alerts.md#photos-of-an-anomaly-report) | idempotent per `providerId` |
 | POST | `/api/v1/workers/me/alerts/{alertId}/acknowledge` | Bearer, Worker | Mobile | [– → Alert](monitoring/alerts.md#post-apiv1workersmealertsalertidacknowledge) | new (Block 1) |
+| POST | `/api/v1/workers/me/alerts/{alertId}/archive` | Bearer, Worker | Mobile | [– → Alert](monitoring/alerts.md#post-apiv1workersmealertsalertidarchive) | resolved alerts only; per worker |
+| DELETE | `/api/v1/workers/me/alerts/{alertId}/archive` | Bearer, Worker | Mobile | [– → Alert](monitoring/alerts.md#delete-apiv1workersmealertsalertidarchive) | restores |
 | GET | `/api/v1/workers/me/equipment/{equipmentId}/risk-level` | Bearer, Worker | Mobile | [– → WorkerEquipmentRisk](store-management/shifts-panel-safety.md#worker-mobile-safety-endpoints) | new (US08) |
 | GET | `/api/v1/workers/me/areas/{areaId}/environment` | Bearer, Worker | Mobile | [– → AreaEnvironment](store-management/shifts-panel-safety.md#get-apiv1workersmeareasareaidenvironment-us15) | new (Block 3, US15) |
 | GET | `/api/v1/workers/me/areas/{areaId}/safety-status` | Bearer, Worker | Mobile | [– → AreaSafetyStatus](store-management/shifts-panel-safety.md#worker-mobile-safety-endpoints) | new (US11) |
