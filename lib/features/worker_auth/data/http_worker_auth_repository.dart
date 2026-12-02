@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/network/api_payload.dart';
 import '../domain/worker_auth_repository.dart';
+import '../domain/worker_onboarding.dart';
 import 'worker_credentials.dart';
 
 final class HttpWorkerAuthRepository implements WorkerAuthRepository {
@@ -45,17 +46,119 @@ final class HttpWorkerAuthRepository implements WorkerAuthRepository {
       final credentials = WorkerCredentials.fromSignIn(
         apiObject(response.data),
       );
-      if (!credentials.expiresAt.isAfter(DateTime.now().toUtc())) {
-        throw const AppFailure(FailureKind.sessionExpired);
-      }
-
-      await _save(credentials);
-      _credentials = credentials;
-      return credentials.worker;
+      return _persistSession(credentials);
     } on DioException catch (error) {
       throw _authFailure(error, signingIn: true);
     }
   });
+
+  @override
+  Future<WorkerInvitePreview> previewInvite(
+    String code,
+  ) => _onboarding(() async {
+    final normalized = workerInviteCode(code);
+    if (normalized == null) {
+      throw const WorkerOnboardingFailure(WorkerOnboardingIssue.invalidInvite);
+    }
+    final response = await _http.get<Object?>(
+      '$_authPath/workers/invite/${Uri.encodeComponent(normalized)}',
+    );
+    final payload = apiObject(response.data);
+    if (payload['valid'] != true) {
+      throw const WorkerOnboardingFailure(WorkerOnboardingIssue.invalidInvite);
+    }
+    return WorkerInvitePreview(
+      storeId: apiText(payload, 'storeId'),
+      storeName: apiText(payload, 'storeName'),
+      expiresAtUtc: DateTime.parse(apiText(payload, 'expiresAtUtc')).toUtc(),
+    );
+  });
+
+  @override
+  Future<WorkerSession> join(
+    WorkerInvitePreview invite,
+    WorkerJoinRequest request,
+  ) => _serialize(
+    () => _onboarding(() async {
+      final normalized = workerInviteCode(request.inviteCode);
+      if (normalized == null) {
+        throw const WorkerOnboardingFailure(
+          WorkerOnboardingIssue.invalidInvite,
+        );
+      }
+      final role = request.roleLabel?.trim();
+      final response = await _http.post<Object?>(
+        '$_authPath/workers/join',
+        data: {
+          'inviteCode': normalized,
+          'fullName': request.fullName.trim(),
+          'email': request.email.trim().toLowerCase(),
+          'dni': request.dni,
+          'pin': request.pin,
+          if (role != null && role.isNotEmpty) 'roleLabel': role,
+        },
+      );
+      final payload = apiObject(response.data);
+      final expiresIn = payload['expiresIn'];
+      final credentials = WorkerCredentials.fromSignIn(payload);
+      if (response.statusCode != 201 ||
+          expiresIn is! int ||
+          expiresIn <= 0 ||
+          credentials.worker.storeId != invite.storeId ||
+          payload['accessToken'] != credentials.token) {
+        throw const FormatException('Invalid worker join session');
+      }
+      return _persistSession(credentials);
+    }),
+  );
+
+  Future<WorkerSession> _persistSession(WorkerCredentials credentials) async {
+    if (!credentials.expiresAt.isAfter(DateTime.now().toUtc())) {
+      throw const AppFailure(FailureKind.sessionExpired);
+    }
+    await _save(credentials);
+    _credentials = credentials;
+    return credentials.worker;
+  }
+
+  Future<T> _onboarding<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      final payload = error.response?.data;
+      final problem = payload is ApiObject
+          ? payload
+          : const <String, Object?>{};
+      final fields = problem['errors'];
+      final issue = switch ((status, problem['errorCode'])) {
+        (404 || 410, _) => WorkerOnboardingIssue.invalidInvite,
+        (400, 'VALIDATION_FAILED') => WorkerOnboardingIssue.invalidFields,
+        (409, 'WORKER_ALREADY_EXISTS') => WorkerOnboardingIssue.workerExists,
+        (409, 'EMAIL_ALREADY_REGISTERED') => WorkerOnboardingIssue.emailExists,
+        (409, 'PLAN_LIMIT_REACHED') => WorkerOnboardingIssue.planLimitReached,
+        (429, _) => WorkerOnboardingIssue.rateLimited,
+        (null, _) => WorkerOnboardingIssue.connection,
+        _ => WorkerOnboardingIssue.unavailable,
+      };
+      throw WorkerOnboardingFailure(
+        issue,
+        fieldErrors: {
+          if (fields is ApiObject)
+            for (final entry in fields.entries)
+              if (entry.value case final String code) entry.key: code,
+        },
+      );
+    } on AppFailure catch (failure) {
+      throw WorkerOnboardingFailure(
+        failure.kind == FailureKind.storage
+            ? WorkerOnboardingIssue.storage
+            : WorkerOnboardingIssue.unavailable,
+      );
+    } on FormatException {
+      throw const WorkerOnboardingFailure(WorkerOnboardingIssue.unavailable);
+    }
+  }
 
   @override
   Future<void> signOut() => _serialize(_clear);

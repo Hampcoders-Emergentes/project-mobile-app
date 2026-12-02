@@ -8,6 +8,7 @@ import '../../../core/theme/worker_theme.dart';
 import '../../../core/widgets/loading_button.dart';
 import '../../worker_emergency/presentation/worker_emergency_screen.dart';
 import 'worker_auth_controller.dart';
+import 'worker_invite_screen.dart';
 
 class WorkerLoginScreen extends StatefulWidget {
   const WorkerLoginScreen({super.key});
@@ -172,6 +173,22 @@ class _WorkerLoginScreenState extends State<WorkerLoginScreen> {
                                   .signOut(),
                               child: const Text('Reintentar cierre de sesión'),
                             ),
+                          const SizedBox(height: 20),
+                          OutlinedButton.icon(
+                            onPressed: enabled
+                                ? () => Navigator.of(context).push<void>(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const WorkerInviteScreen(),
+                                    ),
+                                  )
+                                : null,
+                            icon: const Icon(Icons.qr_code_scanner_rounded),
+                            label: const Text(
+                              'Unirse a un equipo (Escanear QR)',
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                           const SizedBox(height: 20),
                           const Divider(height: 1),
                           const SizedBox(height: 16),

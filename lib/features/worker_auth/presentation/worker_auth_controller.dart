@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/domain/app_failure.dart';
 import '../domain/worker_auth_repository.dart';
+import '../domain/worker_onboarding.dart';
 
 final class WorkerAuthState {
   const WorkerAuthState({
@@ -32,6 +33,28 @@ final class WorkerAuthController extends Cubit<WorkerAuthState> {
       return;
     }
     await _load(() => _repository.signIn(dni, pin), interactive: true);
+  }
+
+  Future<WorkerInvitePreview> previewInvite(String code) =>
+      _repository.previewInvite(code);
+
+  Future<void> join(
+    WorkerInvitePreview invite,
+    WorkerJoinRequest request,
+  ) async {
+    if (state.busy || state.needsStorageCleanup || state.session != null) {
+      throw const WorkerOnboardingFailure(WorkerOnboardingIssue.unavailable);
+    }
+    emit(const WorkerAuthState(busy: true));
+    try {
+      final session = await _repository.join(invite, request);
+      if (!isClosed) {
+        emit(WorkerAuthState(session: session, signedInInteractively: true));
+      }
+    } on WorkerOnboardingFailure {
+      if (!isClosed) emit(const WorkerAuthState());
+      rethrow;
+    }
   }
 
   Future<void> signOut({AppFailure? reason}) async {

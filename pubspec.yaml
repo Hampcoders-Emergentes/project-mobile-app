@@ -39,7 +39,12 @@ dependencies:
   flutter_secure_storage: ^9.2.4
   url_launcher: ^6.3.1
   signalr_core: ^1.1.2
+  mobile_scanner: ^7.5.0
   audioplayers: '>=6.7.1 <6.8.0'
+
+dependency_overrides:
+  # signalr_core 1.1.2 pins 2.x, whose web dependency is incompatible with mobile_scanner.
+  web_socket_channel: ^3.0.3
 
 dev_dependencies:
   flutter_test:

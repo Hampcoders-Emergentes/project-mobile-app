@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app_electrolink/core/domain/app_failure.dart';
 import 'package:mobile_app_electrolink/features/worker_auth/data/http_worker_auth_repository.dart';
+import 'package:mobile_app_electrolink/features/worker_auth/domain/worker_onboarding.dart';
 import 'package:mobile_app_electrolink/features/worker_monitoring/data/http_worker_monitoring_repository.dart';
 import 'package:mobile_app_electrolink/features/worker_monitoring/domain/worker_monitoring_repository.dart';
 import 'package:mobile_app_electrolink/features/worker_reports/data/http_worker_report_repository.dart';
@@ -16,6 +17,151 @@ import 'support/http_stub.dart';
 void main() {
   const storage = FlutterSecureStorage();
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
+  test('Worker invite accepts raw QR text and the exact app URL', () {
+    expect(workerInviteCode(' el-k7qm-4xpd '), 'EL-K7QM-4XPD');
+    expect(
+      workerInviteCode('electrolink://join?code=EL-K7QM-4XPD'),
+      'EL-K7QM-4XPD',
+    );
+    expect(
+      workerInviteCode('https://example.com/join?code=EL-K7QM-4XPD'),
+      isNull,
+    );
+    expect(
+      workerInviteCode(
+        'electrolink://join?code=EL-K7QM-4XPD&code=EL-AAAA-BBBB',
+      ),
+      isNull,
+    );
+  });
+
+  test(
+    'Worker invite preview and join save the returned session and bind its token',
+    () async {
+      final token = testToken();
+      final http = Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+        ..httpClientAdapter = HttpStub((options) async {
+          expect(options.headers.containsKey('Authorization'), isFalse);
+          if (options.method == 'GET') {
+            expect(options.path, '/api/v1/auth/workers/invite/EL-K7QM-4XPD');
+            return jsonResponse({
+              'valid': true,
+              'storeId': 'store-1',
+              'storeName': 'Local Demo',
+              'expiresAtUtc': '2026-12-08T10:00:00Z',
+            });
+          }
+          expect(options.method, 'POST');
+          expect(options.path, '/api/v1/auth/workers/join');
+          expect(options.data, {
+            'inviteCode': 'EL-K7QM-4XPD',
+            'fullName': 'Persona Demo',
+            'email': 'demo@example.com',
+            'dni': '01234567',
+            'pin': '0258',
+            'roleLabel': 'Personal operativo',
+          });
+          return jsonResponse({
+            'accessToken': token,
+            'token': token,
+            'refreshToken': 'refresh-join',
+            'expiresIn': 1200,
+            'tokenType': 'Bearer',
+            'userId': 'us-test',
+            'fullName': 'Persona Demo',
+            'storeId': 'store-1',
+            'role': 'WORKER',
+            'user': {
+              'id': 'us-test',
+              'email': 'demo@example.com',
+              'role': 'WORKER',
+            },
+            'worker': {
+              'userId': 'us-test',
+              'dni': '01234567',
+              'storeId': 'store-1',
+              'fullName': 'Persona Demo',
+              'email': 'demo@example.com',
+              'storeName': 'Local Demo',
+              'roleLabel': 'Personal operativo',
+            },
+          }, 201);
+        });
+      final auth = HttpWorkerAuthRepository(http, storage);
+      final invite = await auth.previewInvite('el-k7qm-4xpd');
+      expect(invite.storeName, 'Local Demo');
+      expect(invite.expiresAtUtc, DateTime.utc(2026, 12, 8, 10));
+      final session = await auth.join(
+        invite,
+        const WorkerJoinRequest(
+          inviteCode: 'EL-K7QM-4XPD',
+          fullName: ' Persona Demo ',
+          email: ' DEMO@EXAMPLE.COM ',
+          dni: '01234567',
+          pin: '0258',
+          roleLabel: 'Personal operativo',
+        ),
+      );
+      expect(session.storeId, 'store-1');
+      expect(await auth.bindAccessToken()(), token);
+      final persisted = (await storage.readAll()).values.single;
+      expect(
+        jsonDecode(persisted),
+        containsPair('refreshToken', 'refresh-join'),
+      );
+      expect(jsonDecode(persisted), isNot(contains('pin')));
+      expect(
+        (await HttpWorkerAuthRepository(http, storage).restore())?.userId,
+        'us-test',
+      );
+    },
+  );
+
+  test(
+    'Worker invite expiry and join conflicts retain their problem codes',
+    () async {
+      const request = WorkerJoinRequest(
+        inviteCode: 'EL-K7QM-4XPD',
+        fullName: 'Persona Demo',
+        email: 'demo@example.com',
+        dni: '01234567',
+        pin: '0258',
+      );
+      final preview = WorkerInvitePreview(
+        storeId: 'store-1',
+        storeName: 'Local Demo',
+        expiresAtUtc: DateTime.utc(2099),
+      );
+      for (final (status, code, issue) in [
+        (404, 'INVITE_INVALID_OR_EXPIRED', WorkerOnboardingIssue.invalidInvite),
+        (410, 'INVITE_INVALID_OR_EXPIRED', WorkerOnboardingIssue.invalidInvite),
+        (409, 'WORKER_ALREADY_EXISTS', WorkerOnboardingIssue.workerExists),
+        (409, 'EMAIL_ALREADY_REGISTERED', WorkerOnboardingIssue.emailExists),
+        (409, 'PLAN_LIMIT_REACHED', WorkerOnboardingIssue.planLimitReached),
+      ]) {
+        final http = Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+          ..httpClientAdapter = HttpStub(
+            (_) async => jsonResponse({'errorCode': code}, status),
+          );
+        final auth = HttpWorkerAuthRepository(http, storage);
+        final result = status == 409
+            ? auth.join(preview, request)
+            : auth.previewInvite(request.inviteCode);
+        await expectLater(
+          result,
+          throwsA(
+            isA<WorkerOnboardingFailure>().having(
+              (error) => error.issue,
+              'issue',
+              issue,
+            ),
+          ),
+        );
+      }
+      expect(await storage.readAll(), isEmpty);
+    },
+  );
 
   test(
     'An interrupted shift handover reuses its payload and key after reopening',

@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app_electrolink/core/domain/app_failure.dart';
 import 'package:mobile_app_electrolink/core/widgets/glass_nav_bar.dart';
 import 'package:mobile_app_electrolink/core/widgets/loading_button.dart';
 import 'package:mobile_app_electrolink/features/worker_auth/presentation/splash_page.dart';
 import 'package:mobile_app_electrolink/features/worker_auth/domain/worker_auth_repository.dart';
+import 'package:mobile_app_electrolink/features/worker_auth/domain/worker_onboarding.dart';
 import 'package:mobile_app_electrolink/features/worker_monitoring/domain/worker_leakage_audio.dart';
 import 'package:mobile_app_electrolink/features/worker_monitoring/domain/worker_monitoring_repository.dart';
 import 'package:mobile_app_electrolink/features/worker_monitoring/presentation/worker_alerts_section.dart';
@@ -15,6 +17,83 @@ import 'package:mobile_app_electrolink/features/worker_shifts/domain/worker_shif
 import 'package:mobile_app_electrolink/main.dart';
 
 void main() {
+  testWidgets(
+    'Worker joins manually after camera denial and opens monitoring',
+    (tester) async {
+      const camera = MethodChannel(
+        'dev.steenbakker.mobile_scanner/scanner/method',
+      );
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(camera, (call) async {
+        return call.method == 'request' ? false : 0;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(camera, null));
+      final auth = _Auth();
+      final monitoring = _Monitoring()..emptyAlerts = true;
+      await tester.pumpElectroLink(
+        ElectroLinkApp(
+          auth: auth,
+          monitoring: monitoring,
+          reports: _Reports(),
+          shifts: _shifts,
+        ),
+      );
+
+      final join = find.text('Unirse a un equipo (Escanear QR)');
+      await tester.ensureVisible(join);
+      await tester.tap(join);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No se pudo abrir la cámara'), findsOneWidget);
+      final manual = find.text('Ingresar código manualmente');
+      await tester.ensureVisible(manual);
+      await tester.tap(manual);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'EL-DEAD-BEEF');
+      await tester.tap(find.text('Verificar código'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('El código QR expiró o no es válido'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(find.byType(TextField).last, 'el-k7qm-4xpd');
+      await tester.tap(find.text('Verificar código'));
+      await tester.pumpAndSettle();
+      expect(find.text('Te estás uniendo a: Local Demo'), findsOneWidget);
+
+      final fields = find.byType(TextFormField);
+      for (final (index, value) in [
+        '  Persona Demo  ',
+        '  DEMO@EXAMPLE.COM  ',
+        '45678912',
+        '2583',
+        '2583',
+      ].indexed) {
+        final field = fields.at(index);
+        await tester.scrollUntilVisible(
+          field,
+          150,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.enterText(field, value);
+      }
+      final submit = find.text('Unirme al equipo');
+      await tester.scrollUntilVisible(
+        submit.hitTestable(),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(auth.joined?.inviteCode, 'EL-K7QM-4XPD');
+      expect(auth.joined?.fullName, 'Persona Demo');
+      expect(auth.joined?.email, 'demo@example.com');
+      expect(auth.signIns, 0);
+      expect(monitoring.storeId, _worker.storeId);
+      expect(find.byType(GlassNavBar), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'All redesigned destinations remain usable at 360 points with large text',
     (tester) async {
@@ -738,6 +817,29 @@ class _Auth implements WorkerAuthRepository {
     input = (dni, pin);
     signIns++;
     await signInGate;
+    return session = _worker;
+  }
+
+  WorkerJoinRequest? joined;
+
+  @override
+  Future<WorkerInvitePreview> previewInvite(String code) async {
+    if (code != 'EL-K7QM-4XPD') {
+      throw const WorkerOnboardingFailure(WorkerOnboardingIssue.invalidInvite);
+    }
+    return WorkerInvitePreview(
+      storeId: _worker.storeId,
+      storeName: 'Local Demo',
+      expiresAtUtc: DateTime.utc(2099),
+    );
+  }
+
+  @override
+  Future<WorkerSession> join(
+    WorkerInvitePreview invite,
+    WorkerJoinRequest request,
+  ) async {
+    joined = request;
     return session = _worker;
   }
 
