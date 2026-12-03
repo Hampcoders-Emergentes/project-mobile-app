@@ -169,7 +169,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Sin locales disponibles'), 200);
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Más'));
+    await tester.tap(find.byTooltip('Más'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();

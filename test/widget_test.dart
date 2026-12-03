@@ -14,6 +14,7 @@ import 'package:mobile_app_electrolink/features/worker_monitoring/domain/worker_
 import 'package:mobile_app_electrolink/features/worker_monitoring/presentation/worker_alerts_section.dart';
 import 'package:mobile_app_electrolink/features/worker_reports/domain/worker_report_repository.dart';
 import 'package:mobile_app_electrolink/features/worker_shifts/domain/worker_shift_repository.dart';
+import 'package:mobile_app_electrolink/features/worker_emergency/presentation/worker_emergency_screen.dart';
 import 'package:mobile_app_electrolink/main.dart';
 
 void main() {
@@ -261,6 +262,113 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Emergency panel: hold to alert, call buttons, no floating chips',
+    (tester) async {
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final reports = _Reports();
+      await tester.pumpElectroLink(
+        ElectroLinkApp(
+          auth: _Auth()..session = _worker,
+          monitoring: _Monitoring()..emptyAlerts = true,
+          reports: reports,
+          shifts: _shifts,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FloatingActionButton, 'Emergencia'));
+      await tester.pumpAndSettle();
+
+      // No floating Emergencia or Más on the emergency screen itself.
+      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.text('Más'), findsNothing);
+      expect(find.byType(MobileNavBar), findsNothing);
+
+      // A plain tap must not trigger the alert.
+      final panic = find.text('Activar Alerta de Emergencia en el Local');
+      await tester.tap(panic);
+      await tester.pump(const Duration(seconds: 2));
+      expect(reports.lastReport, isNull);
+
+      // Holding sends a critical manual report and shows the confirmation.
+      final hold = await tester.startGesture(tester.getCenter(panic));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 1500));
+      await hold.up();
+      await tester.pumpAndSettle();
+      expect(reports.lastReport?.$3, ReportCategory.sparks);
+      expect(
+        find.text('Alerta crítica enviada al encargado y al equipo en turno'),
+        findsOneWidget,
+      );
+
+      // Main panel card falls back when nothing is labelled as a panel.
+      await tester.scrollUntilVisible(
+        find.text('Ubica el tablero general'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Corte de energía — Tablero principal'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Emergency call buttons dial the local numbers', (tester) async {
+    final dialed = <Uri>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WorkerEmergencyScreen(
+          managerPhone: '+51987654321',
+          launcher: (uri) async {
+            dialed.add(uri);
+            return true;
+          },
+        ),
+      ),
+    );
+    for (final label in const [
+      'Bomberos · 116',
+      'SAMU · Ambulancia · 106',
+      'Policía · 105',
+      'Llamar al encargado del local',
+    ]) {
+      final button = find.text(label);
+      await tester.scrollUntilVisible(
+        button,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        tester
+            .getSize(
+              find.ancestor(of: button, matching: find.byType(FilledButton)),
+            )
+            .height,
+        greaterThanOrEqualTo(52),
+      );
+      await tester.tap(button);
+      await tester.pump();
+    }
+    expect(dialed.map((uri) => uri.toString()), [
+      'tel:116',
+      'tel:106',
+      'tel:105',
+      'tel:+51987654321',
+    ]);
+    // Without a repository the alert card is disabled.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Esperando los datos del local. Llama a emergencias si es urgente.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   for (final size in const [Size(360, 800), Size(393, 852)]) {
     testWidgets('Navigation and Emergencia do not overlap or overflow at '
         '${size.width.toInt()}x${size.height.toInt()}', (tester) async {
@@ -291,7 +399,7 @@ void main() {
         'Más',
       ]) {
         final rect = tester.getRect(
-          find.descendant(of: bar, matching: find.text(label)),
+          find.descendant(of: bar, matching: find.byTooltip(label)),
         );
         expect(barRect.contains(rect.center), isTrue, reason: label);
       }
@@ -306,7 +414,9 @@ void main() {
       }
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.descendant(of: bar, matching: find.text('Más')));
+      await tester.tap(
+        find.descendant(of: bar, matching: find.byTooltip('Más')),
+      );
       await tester.pumpAndSettle();
       expect(find.byTooltip('Cerrar sesión'), findsNothing);
       await tester.ensureVisible(find.text('Cerrar sesión'));
@@ -465,7 +575,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(MobileNavBar),
-        matching: find.text('Más'),
+        matching: find.byTooltip('Más'),
       ),
     );
     await tester.pumpAndSettle();
@@ -703,7 +813,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(MobileNavBar),
-          matching: find.text('Más'),
+          matching: find.byTooltip('Más'),
         ),
       );
       await tester.pumpAndSettle();
@@ -815,6 +925,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.flag_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Paso 1 de 3'), findsOneWidget);
+    expect(find.text('Más'), findsNothing);
+    expect(find.byType(FloatingActionButton), findsNothing);
     await tester.tap(find.text('Freidora 1'));
     await tester.pumpAndSettle();
     expect(find.text('Paso 2 de 3'), findsOneWidget);
@@ -868,9 +980,14 @@ void main() {
       );
       await tester.tap(emergencyButton);
       await tester.pumpAndSettle();
-      expect(find.text('No toques a la persona'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('2. Pide ayuda'),
+        find.text('1. No toques a la persona'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('1. No toques a la persona'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('3. Separa con material aislante seco'),
         120,
         scrollable: find.byType(Scrollable).first,
       );
@@ -887,7 +1004,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(MobileNavBar),
-          matching: find.text('Más'),
+          matching: find.byTooltip('Más'),
         ),
       );
       await tester.pumpAndSettle();
