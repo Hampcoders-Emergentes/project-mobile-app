@@ -55,9 +55,9 @@ class _ServiceRequestView extends StatelessWidget {
                               PropertyChips(
                                 selectedProperty: state.selectedProperty,
                                 onSelected: (property) {
-                                  context
-                                      .read<ServiceRequestBloc>()
-                                      .add(SelectProperty(property: property));
+                                  context.read<ServiceRequestBloc>().add(
+                                    SelectProperty(property: property),
+                                  );
                                 },
                               ),
                               const SizedBox(height: 24),
@@ -91,25 +91,28 @@ class _ServiceRequestView extends StatelessWidget {
     );
   }
 
-  Widget _buildServiceCategories(BuildContext context, ServiceRequestState state) {
+  Widget _buildServiceCategories(
+    BuildContext context,
+    ServiceRequestState state,
+  ) {
     final categories = [
       (
         title: 'Instalación Eléctrica',
         subtitle: 'Cableado, tableros y puntos de',
         icon: Icons.bolt,
-        isDark: true
+        isDark: true,
       ),
       (
         title: 'Revisión Preventiva',
         subtitle: 'Diagnóstico y medición de…',
         icon: Icons.search,
-        isDark: false
+        isDark: false,
       ),
       (
         title: 'Configuración IoT',
         subtitle: 'Domótica y dispositivos…',
         icon: Icons.devices,
-        isDark: false
+        isDark: false,
       ),
     ];
 
@@ -129,7 +132,9 @@ class _ServiceRequestView extends StatelessWidget {
         ...List.generate(categories.length, (index) {
           final cat = categories[index];
           return Padding(
-            padding: EdgeInsets.only(bottom: index < categories.length - 1 ? 12 : 0),
+            padding: EdgeInsets.only(
+              bottom: index < categories.length - 1 ? 12 : 0,
+            ),
             child: ServiceCategoryCard(
               index: index,
               title: cat.title,
@@ -138,9 +143,9 @@ class _ServiceRequestView extends StatelessWidget {
               isDarkIcon: cat.isDark,
               isSelected: state.selectedServiceCategory == index,
               onTap: () {
-                context
-                    .read<ServiceRequestBloc>()
-                    .add(SelectServiceCategory(index: index));
+                context.read<ServiceRequestBloc>().add(
+                  SelectServiceCategory(index: index),
+                );
               },
             ),
           );

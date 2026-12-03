@@ -41,7 +41,10 @@ class PropertyChips extends StatelessWidget {
 
               if (isNew) {
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 17,
+                    vertical: 11,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(9999),
@@ -54,7 +57,11 @@ class PropertyChips extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.add, size: 9.75, color: AppColors.darkNavy),
+                      const Icon(
+                        Icons.add,
+                        size: 9.75,
+                        color: AppColors.darkNavy,
+                      ),
                       const SizedBox(width: 8),
                       const Text(
                         'Nueva',
@@ -73,15 +80,26 @@ class PropertyChips extends StatelessWidget {
               return GestureDetector(
                 onTap: () => onSelected(property),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 21, vertical: 11),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 21,
+                    vertical: 11,
+                  ),
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.accentYellow : AppColors.lightGray,
+                    color: isSelected
+                        ? AppColors.accentYellow
+                        : AppColors.lightGray,
                     borderRadius: BorderRadius.circular(9999),
                     border: isSelected
                         ? Border.all(color: Colors.transparent)
                         : Border.all(color: AppColors.borderLight),
                     boxShadow: isSelected
-                        ? const [BoxShadow(color: Color(0x0D000000), blurRadius: 1, offset: Offset(0, 1))]
+                        ? const [
+                            BoxShadow(
+                              color: Color(0x0D000000),
+                              blurRadius: 1,
+                              offset: Offset(0, 1),
+                            ),
+                          ]
                         : null,
                   ),
                   child: Row(
@@ -90,7 +108,9 @@ class PropertyChips extends StatelessWidget {
                       Icon(
                         isSelected ? Icons.home : Icons.business_outlined,
                         size: isSelected ? 12.67 : 13.13,
-                        color: isSelected ? AppColors.planBadgeText : AppColors.grayText,
+                        color: isSelected
+                            ? AppColors.planBadgeText
+                            : AppColors.grayText,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -98,7 +118,9 @@ class PropertyChips extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: isSelected ? AppColors.planBadgeText : AppColors.grayText,
+                          color: isSelected
+                              ? AppColors.planBadgeText
+                              : AppColors.grayText,
                           letterSpacing: 0.14,
                         ),
                       ),

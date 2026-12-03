@@ -27,7 +27,11 @@ class SubscriptionLoaded extends SubscriptionState {
     this.actionUrl,
   });
 
-  SubscriptionLoaded copyWith({SubscriptionData? data, bool? isActionLoading, String? actionUrl}) {
+  SubscriptionLoaded copyWith({
+    SubscriptionData? data,
+    bool? isActionLoading,
+    String? actionUrl,
+  }) {
     return SubscriptionLoaded(
       data ?? this.data,
       isActionLoading: isActionLoading ?? this.isActionLoading,
@@ -36,7 +40,7 @@ class SubscriptionLoaded extends SubscriptionState {
   }
 
   @override
-  List<Object> get props => [data, isActionLoading, actionUrl ?? ''];  
+  List<Object> get props => [data, isActionLoading, actionUrl ?? ''];
 }
 
 class SubscriptionCancelled extends SubscriptionState {

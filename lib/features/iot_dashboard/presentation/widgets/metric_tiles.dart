@@ -13,7 +13,11 @@ class MetricTilesRow extends StatelessWidget {
   final ConsumptionDashboard? consumption;
   final DateTime now;
 
-  const MetricTilesRow({super.key, required this.consumption, required this.now});
+  const MetricTilesRow({
+    super.key,
+    required this.consumption,
+    required this.now,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -83,8 +87,7 @@ class MetricTilesRow extends StatelessWidget {
                     value: total > 0 ? online / total : 0,
                     minHeight: 6,
                     backgroundColor: AppColors.lightGray,
-                    valueColor:
-                        const AlwaysStoppedAnimation<Color>(_okGreen),
+                    valueColor: const AlwaysStoppedAnimation<Color>(_okGreen),
                   ),
                 ),
               ],

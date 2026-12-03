@@ -12,9 +12,7 @@ class TechnicalRequirementBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0x4DFFDAD6),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: AppColors.errorRed.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: AppColors.errorRed.withValues(alpha: 0.5)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0D000000),
@@ -26,8 +24,7 @@ class TechnicalRequirementBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline,
-              size: 19, color: Color(0xFF93000A)),
+          const Icon(Icons.info_outline, size: 19, color: Color(0xFF93000A)),
           const SizedBox(width: 16),
           const Expanded(
             child: Column(
@@ -47,10 +44,7 @@ class TechnicalRequirementBanner extends StatelessWidget {
                   'certificado en IoT para garantizar\n'
                   'la correcta configuración y\n'
                   'seguridad del dispositivo.',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Color(0xCC93000A),
-                  ),
+                  style: TextStyle(fontSize: 16, color: Color(0xCC93000A)),
                 ),
               ],
             ),

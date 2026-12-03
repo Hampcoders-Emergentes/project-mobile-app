@@ -7,9 +7,9 @@ class ResumenFacturaPage extends StatelessWidget {
   static const _green = Color(0xFF006C49);
 
   void _onConfirm(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Solicitud confirmada.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Solicitud confirmada.')));
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
@@ -96,7 +96,12 @@ class ResumenFacturaPage extends StatelessWidget {
     );
   }
 
-  Widget _buildCardTitle(IconData icon, String title, {Color? iconColor, Widget? trailing}) {
+  Widget _buildCardTitle(
+    IconData icon,
+    String title, {
+    Color? iconColor,
+    Widget? trailing,
+  }) {
     return Row(
       children: [
         Icon(icon, size: 22, color: iconColor ?? AppColors.darkText),
@@ -170,14 +175,21 @@ class ResumenFacturaPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Container(height: 1, color: AppColors.borderLight.withValues(alpha: 0.5)),
+          Container(
+            height: 1,
+            color: AppColors.borderLight.withValues(alpha: 0.5),
+          ),
           const SizedBox(height: 18),
           _buildFieldLabel('PROPIEDAD / UBICACIÓN'),
           const SizedBox(height: 8),
           const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.location_on_outlined, size: 20, color: AppColors.grayText),
+              Icon(
+                Icons.location_on_outlined,
+                size: 20,
+                color: AppColors.grayText,
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -340,9 +352,14 @@ class ResumenFacturaPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             child: _buildCardTitle(
-                Icons.receipt_long_outlined, 'Desglose Estimado'),
+              Icons.receipt_long_outlined,
+              'Desglose Estimado',
+            ),
           ),
-          Container(height: 1, color: AppColors.borderLight.withValues(alpha: 0.5)),
+          Container(
+            height: 1,
+            color: AppColors.borderLight.withValues(alpha: 0.5),
+          ),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -360,8 +377,9 @@ class ResumenFacturaPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 Container(
-                    height: 1,
-                    color: AppColors.borderLight.withValues(alpha: 0.5)),
+                  height: 1,
+                  color: AppColors.borderLight.withValues(alpha: 0.5),
+                ),
                 const SizedBox(height: 20),
                 _buildTotalsRow('Subtotal', r'$1,200.00'),
                 const SizedBox(height: 12),
@@ -484,7 +502,8 @@ class ResumenFacturaPage extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   TextSpan(
-                    text: '90 días aplicable a mano de obra y componentes '
+                    text:
+                        '90 días aplicable a mano de obra y componentes '
                         'reemplazados bajo condiciones normales de operación.',
                   ),
                 ],

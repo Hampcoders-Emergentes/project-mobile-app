@@ -10,8 +10,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   final ProfileRepository _repository;
 
   ProfileBloc({ProfileRepository? repository})
-      : _repository = repository ?? ProfileRepositoryImpl(),
-        super(ProfileInitial()) {
+    : _repository = repository ?? ProfileRepositoryImpl(),
+      super(ProfileInitial()) {
     on<LoadProfile>(_onLoadProfile);
     on<CompleteCompanyProfile>(_onCompleteCompanyProfile);
   }

@@ -4,11 +4,7 @@ class SocialButton extends StatelessWidget {
   final String label;
   final String iconText;
 
-  const SocialButton({
-    super.key,
-    required this.label,
-    required this.iconText,
-  });
+  const SocialButton({super.key, required this.label, required this.iconText});
 
   @override
   Widget build(BuildContext context) {

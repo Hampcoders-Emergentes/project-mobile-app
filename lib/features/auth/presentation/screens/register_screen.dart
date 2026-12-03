@@ -93,7 +93,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _emailError = _isValidEmail(email)
           ? null
           : 'Ingrese un correo electrónico corporativo válido.';
-      _passwordError = _isValidPassword(password) ? null : _passwordPolicyMessage;
+      _passwordError = _isValidPassword(password)
+          ? null
+          : _passwordPolicyMessage;
       _confirmPasswordError = (confirm.isNotEmpty && confirm == password)
           ? null
           : 'Las contraseñas no coinciden.';
@@ -127,12 +129,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
     context.read<AuthBloc>().add(
-          RegisterSubmitted(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-            confirmPassword: _confirmPasswordController.text,
-          ),
-        );
+      RegisterSubmitted(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        confirmPassword: _confirmPasswordController.text,
+      ),
+    );
   }
 
   @override
@@ -141,7 +143,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       listener: (context, state) {
         if (state is AuthError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: AppColors.errorRed),
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: AppColors.errorRed,
+            ),
           );
         } else if (state is AuthSuccess) {
           _navigateByRole(state.user.role);
@@ -181,9 +186,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Container(
       height: 64,
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: AppColors.borderLight),
-        ),
+        border: Border(bottom: BorderSide(color: AppColors.borderLight)),
       ),
       child: Row(
         children: [
@@ -233,7 +236,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 color: AppColors.darkNavy,
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: const Icon(Icons.bolt, color: AppColors.accentYellow, size: 36),
+              child: const Icon(
+                Icons.bolt,
+                color: AppColors.accentYellow,
+                size: 36,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -248,10 +255,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           const SizedBox(height: 8),
           const Text(
             'Configure su cuenta corporativa para comenzar el monitoreo.',
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.grayText,
-            ),
+            style: TextStyle(fontSize: 13, color: AppColors.grayText),
           ),
           const SizedBox(height: 24),
           CustomTextField(
@@ -408,7 +412,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.vpn_key_outlined, size: 16, color: AppColors.darkNavy),
+                    Icon(
+                      Icons.vpn_key_outlined,
+                      size: 16,
+                      color: AppColors.darkNavy,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       'SSO CORPORATIVO',
@@ -426,27 +434,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           const SizedBox(height: 16),
           Center(
-              child: TextButton(
-                onPressed: _goToLogin,
-                child: const Text.rich(
-                  TextSpan(
-                    style: TextStyle(
-                      color: AppColors.grayText,
-                      fontSize: 13,
-                    ),
-                    children: [
-                      TextSpan(text: '¿Ya tiene una cuenta? '),
-                      TextSpan(
-                        text: 'Inicie Sesión',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.darkNavy,
-                        ),
+            child: TextButton(
+              onPressed: _goToLogin,
+              child: const Text.rich(
+                TextSpan(
+                  style: TextStyle(color: AppColors.grayText, fontSize: 13),
+                  children: [
+                    TextSpan(text: '¿Ya tiene una cuenta? '),
+                    TextSpan(
+                      text: 'Inicie Sesión',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkNavy,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
+            ),
           ),
         ],
       ),
@@ -456,10 +461,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget _buildFooterSupport() {
     return const Text.rich(
       TextSpan(
-        style: TextStyle(
-          fontSize: 12,
-          letterSpacing: 0.6,
-        ),
+        style: TextStyle(fontSize: 12, letterSpacing: 0.6),
         children: [
           TextSpan(
             text: 'SOPORTE TÉCNICO 24/7: ',

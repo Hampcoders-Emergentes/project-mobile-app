@@ -75,7 +75,11 @@ class ServiceTrackingPage extends StatelessWidget {
             onTap: () => Navigator.of(context).maybePop(),
             child: const Padding(
               padding: EdgeInsets.all(8),
-              child: Icon(Icons.arrow_back, size: 22, color: AppColors.darkText),
+              child: Icon(
+                Icons.arrow_back,
+                size: 22,
+                color: AppColors.darkText,
+              ),
             ),
           ),
           Expanded(
@@ -91,7 +95,11 @@ class ServiceTrackingPage extends StatelessWidget {
               ),
             ),
           ),
-          const Icon(Icons.notifications_none, size: 24, color: AppColors.darkText),
+          const Icon(
+            Icons.notifications_none,
+            size: 24,
+            color: AppColors.darkText,
+          ),
         ],
       ),
     );
@@ -107,7 +115,11 @@ class ServiceTrackingPage extends StatelessWidget {
       ),
       child: const Row(
         children: [
-          Icon(Icons.warning_amber_outlined, size: 28, color: Color(0xFF6E4A0A)),
+          Icon(
+            Icons.warning_amber_outlined,
+            size: 28,
+            color: Color(0xFF6E4A0A),
+          ),
           SizedBox(width: 16),
           Expanded(
             child: Text(
@@ -146,7 +158,10 @@ class ServiceTrackingPage extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE8EAED),
                   borderRadius: BorderRadius.circular(8),
@@ -177,7 +192,9 @@ class ServiceTrackingPage extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFFF2F4F6),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.borderLight.withValues(alpha: 0.4)),
+              border: Border.all(
+                color: AppColors.borderLight.withValues(alpha: 0.4),
+              ),
             ),
             child: Row(
               children: [
@@ -189,7 +206,11 @@ class ServiceTrackingPage extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.borderLight),
                   ),
-                  child: const Icon(Icons.person, size: 30, color: AppColors.darkNavy),
+                  child: const Icon(
+                    Icons.person,
+                    size: 30,
+                    color: AppColors.darkNavy,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 const Expanded(

@@ -91,10 +91,7 @@ class _SubscriptionView extends StatelessWidget {
           const Text(
             'Gestiona tu plan actual, historial de pagos y\n'
             'métodos de facturación.',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.grayText,
-            ),
+            style: TextStyle(fontSize: 14, color: AppColors.grayText),
           ),
           const SizedBox(height: 24),
           _buildCurrentPlanCard(context, data, isActionLoading),
@@ -109,7 +106,10 @@ class _SubscriptionView extends StatelessWidget {
 
   void _onChangePlan(BuildContext context) {
     context.read<SubscriptionBloc>().add(
-      const ChangePlanRequested(planType: 'PremiumIndividual', billingCycle: 'monthly'),
+      const ChangePlanRequested(
+        planType: 'PremiumIndividual',
+        billingCycle: 'monthly',
+      ),
     );
   }
 
@@ -118,7 +118,9 @@ class _SubscriptionView extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Cancelar Suscripción'),
-        content: const Text('¿Estás seguro de que deseas cancelar tu suscripción?'),
+        content: const Text(
+          '¿Estás seguro de que deseas cancelar tu suscripción?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -128,7 +130,9 @@ class _SubscriptionView extends StatelessWidget {
             onPressed: () {
               Navigator.of(ctx).pop();
               context.read<SubscriptionBloc>().add(
-                const CancelSubscriptionRequested(reason: 'Solicitud del usuario'),
+                const CancelSubscriptionRequested(
+                  reason: 'Solicitud del usuario',
+                ),
               );
             },
             child: const Text('Sí, cancelar'),
@@ -138,7 +142,11 @@ class _SubscriptionView extends StatelessWidget {
     );
   }
 
-  Widget _buildCurrentPlanCard(BuildContext context, dynamic data, bool isActionLoading) {
+  Widget _buildCurrentPlanCard(
+    BuildContext context,
+    dynamic data,
+    bool isActionLoading,
+  ) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(25),
@@ -164,9 +172,7 @@ class _SubscriptionView extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0xFFBDDEFE),
                   borderRadius: BorderRadius.circular(9999),
-                  border: Border.all(
-                    color: const Color(0x3342617D),
-                  ),
+                  border: Border.all(color: const Color(0x3342617D)),
                 ),
                 child: const Text(
                   'Plan Actual',
@@ -183,15 +189,16 @@ class _SubscriptionView extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0x1A10B981),
                   borderRadius: BorderRadius.circular(9999),
-                  border: Border.all(
-                    color: const Color(0x3310B981),
-                  ),
+                  border: Border.all(color: const Color(0x3310B981)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.check_circle,
-                        size: 8, color: AppColors.green),
+                    const Icon(
+                      Icons.check_circle,
+                      size: 8,
+                      color: AppColors.green,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       data.status == 'Active' ? 'Activo' : data.status,
@@ -231,22 +238,24 @@ class _SubscriptionView extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 24),
-          ...data.features.map((f) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  children: [
-                    const Icon(Icons.check, size: 12, color: AppColors.green),
-                    const SizedBox(width: 12),
-                    Text(
-                      f,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Color(0xFF161C23),
-                      ),
+          ...data.features.map(
+            (f) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                children: [
+                  const Icon(Icons.check, size: 12, color: AppColors.green),
+                  const SizedBox(width: 12),
+                  Text(
+                    f,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF161C23),
                     ),
-                  ],
-                ),
-              )),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           Row(
             children: [
@@ -266,8 +275,12 @@ class _SubscriptionView extends StatelessWidget {
                     ),
                     child: isActionLoading
                         ? const SizedBox(
-                            width: 20, height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Text(
                             'Cambiar Plan',
@@ -327,10 +340,7 @@ class _SubscriptionView extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF2E3A59),
-            Color(0xFF182442),
-          ],
+          colors: [Color(0xFF2E3A59), Color(0xFF182442)],
         ),
         borderRadius: BorderRadius.circular(12),
         boxShadow: const [
@@ -350,15 +360,9 @@ class _SubscriptionView extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0x1AFFFFFF),
               shape: BoxShape.circle,
-              border: Border.all(
-                color: const Color(0x33FFFFFF),
-              ),
+              border: Border.all(color: const Color(0x33FFFFFF)),
             ),
-            child: const Icon(
-              Icons.credit_card,
-              color: Colors.white,
-              size: 24,
-            ),
+            child: const Icon(Icons.credit_card, color: Colors.white, size: 24),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -375,10 +379,7 @@ class _SubscriptionView extends StatelessWidget {
             'facturas PDF o modifica tu información\n'
             'fiscal de forma segura a través de Stripe.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: Color(0xCCFFFFFF),
-            ),
+            style: TextStyle(fontSize: 14, color: Color(0xCCFFFFFF)),
           ),
           const SizedBox(height: 24),
           SizedBox(
@@ -388,7 +389,8 @@ class _SubscriptionView extends StatelessWidget {
               onPressed: isActionLoading ? null : () => _onOpenPortal(context),
               icon: isActionLoading
                   ? const SizedBox(
-                      width: 20, height: 20,
+                      width: 20,
+                      height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.arrow_forward, size: 16),
@@ -451,8 +453,11 @@ class _SubscriptionView extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 4),
-                    Icon(Icons.arrow_forward_ios,
-                        size: 8, color: Color(0xFF42617D)),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      size: 8,
+                      color: Color(0xFF42617D),
+                    ),
                   ],
                 ),
               ),
@@ -481,10 +486,7 @@ class _SubscriptionView extends StatelessWidget {
               children: [
                 const Text(
                   'Fecha:',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: AppColors.grayText,
-                  ),
+                  style: TextStyle(fontSize: 16, color: AppColors.grayText),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -503,10 +505,7 @@ class _SubscriptionView extends StatelessWidget {
               children: [
                 const Text(
                   'Monto:',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: AppColors.grayText,
-                  ),
+                  style: TextStyle(fontSize: 16, color: AppColors.grayText),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -525,21 +524,15 @@ class _SubscriptionView extends StatelessWidget {
             children: [
               const Text(
                 'Estado:',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: AppColors.grayText,
-                ),
+                style: TextStyle(fontSize: 16, color: AppColors.grayText),
               ),
               const SizedBox(height: 4),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0x1A10B981),
                   borderRadius: BorderRadius.circular(9999),
-                  border: Border.all(
-                    color: const Color(0x3310B981),
-                  ),
+                  border: Border.all(color: const Color(0x3310B981)),
                 ),
                 child: const Text(
                   'Pagado',

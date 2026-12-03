@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -136,9 +135,15 @@ class CompanyServicesPage extends StatelessWidget {
     String? scheduledDate,
     required int activeStep,
   }) {
-    final accentColor = isCritical ? const Color(0xFFF97316) : const Color(0xFFBEC6E0);
-    final priorityBg = isCritical ? const Color(0xFF2A1700) : const Color(0xFF131B2E);
-    final priorityText = isCritical ? const Color(0xFFFFB95F) : const Color(0xFFBEC6E0);
+    final accentColor = isCritical
+        ? const Color(0xFFF97316)
+        : const Color(0xFFBEC6E0);
+    final priorityBg = isCritical
+        ? const Color(0xFF2A1700)
+        : const Color(0xFF131B2E);
+    final priorityText = isCritical
+        ? const Color(0xFFFFB95F)
+        : const Color(0xFFBEC6E0);
 
     return SizedBox(
       width: double.infinity,
@@ -190,8 +195,11 @@ class CompanyServicesPage extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(Icons.location_on_outlined,
-                          size: 14, color: AppColors.grayText.withValues(alpha: 0.6)),
+                      Icon(
+                        Icons.location_on_outlined,
+                        size: 14,
+                        color: AppColors.grayText.withValues(alpha: 0.6),
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         location,
@@ -202,18 +210,26 @@ class CompanyServicesPage extends StatelessWidget {
                       ),
                       const Spacer(),
                       if (isScheduled)
-                        _buildStatusBadge('Scheduled', AppColors.lightGray,
-                            AppColors.grayText)
+                        _buildStatusBadge(
+                          'Scheduled',
+                          AppColors.lightGray,
+                          AppColors.grayText,
+                        )
                       else
-                        _buildStatusBadge('In Progress', AppColors.greenBg,
-                            AppColors.green),
+                        _buildStatusBadge(
+                          'In Progress',
+                          AppColors.greenBg,
+                          AppColors.green,
+                        ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   if (isScheduled) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.lightGray.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(8),
@@ -221,8 +237,11 @@ class CompanyServicesPage extends StatelessWidget {
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.schedule,
-                              size: 14, color: Color(0xFF45464E)),
+                          Icon(
+                            Icons.schedule,
+                            size: 14,
+                            color: Color(0xFF45464E),
+                          ),
                           SizedBox(width: 6),
                           Text(
                             'Pending Assignment',
@@ -257,8 +276,11 @@ class CompanyServicesPage extends StatelessWidget {
                             color: Color(0xFFE8EEF7),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.person,
-                              size: 18, color: Color(0xFF182442)),
+                          child: const Icon(
+                            Icons.person,
+                            size: 18,
+                            color: Color(0xFF182442),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Column(
@@ -276,7 +298,9 @@ class CompanyServicesPage extends StatelessWidget {
                               technicianRating ?? '',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: AppColors.grayText.withValues(alpha: 0.6),
+                                color: AppColors.grayText.withValues(
+                                  alpha: 0.6,
+                                ),
                               ),
                             ),
                           ],
@@ -328,8 +352,7 @@ class CompanyServicesPage extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusBadge(
-      String label, Color bg, Color textColor) {
+  Widget _buildStatusBadge(String label, Color bg, Color textColor) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -342,10 +365,7 @@ class CompanyServicesPage extends StatelessWidget {
           Container(
             width: 8,
             height: 8,
-            decoration: BoxDecoration(
-              color: textColor,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: textColor, shape: BoxShape.circle),
           ),
           const SizedBox(width: 4),
           Text(
@@ -387,8 +407,7 @@ class CompanyServicesPage extends StatelessWidget {
                     steps[i],
                     style: TextStyle(
                       fontSize: 10,
-                      fontWeight:
-                          isActive ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
                       color: isActive
                           ? AppColors.darkNavy
                           : AppColors.grayText.withValues(alpha: 0.5),

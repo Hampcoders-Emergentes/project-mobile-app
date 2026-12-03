@@ -35,7 +35,11 @@ class CompanyPropertiesPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: IconButton(
-                        icon: const Icon(Icons.add, color: Colors.white, size: 20),
+                        icon: const Icon(
+                          Icons.add,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                         onPressed: () {},
                       ),
                     ),
@@ -44,10 +48,7 @@ class CompanyPropertiesPage extends StatelessWidget {
                 const SizedBox(height: 4),
                 const Text(
                   'Gestiona las sedes y oficinas de tu empresa.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColors.grayText,
-                  ),
+                  style: TextStyle(fontSize: 14, color: AppColors.grayText),
                 ),
                 const SizedBox(height: 20),
                 _buildPropertyCard(
@@ -119,7 +120,9 @@ class CompanyPropertiesPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: isActive ? AppColors.primaryBlue.withValues(alpha: 0.1) : AppColors.lightGray,
+                  color: isActive
+                      ? AppColors.primaryBlue.withValues(alpha: 0.1)
+                      : AppColors.lightGray,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
@@ -146,7 +149,10 @@ class CompanyPropertiesPage extends StatelessWidget {
                         if (isPrimary) ...[
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.accentYellow,
                               borderRadius: BorderRadius.circular(4),
@@ -175,7 +181,10 @@ class CompanyPropertiesPage extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: isActive ? AppColors.greenBg : AppColors.lightGray,
                   borderRadius: BorderRadius.circular(9999),
@@ -231,10 +240,7 @@ class CompanyPropertiesPage extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           text,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.grayText,
-          ),
+          style: const TextStyle(fontSize: 12, color: AppColors.grayText),
         ),
       ],
     );

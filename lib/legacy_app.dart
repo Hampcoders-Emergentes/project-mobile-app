@@ -126,7 +126,11 @@ class _SplashView extends StatelessWidget {
                 color: AppColors.darkNavy,
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: const Icon(Icons.bolt, color: AppColors.accentYellow, size: 50),
+              child: const Icon(
+                Icons.bolt,
+                color: AppColors.accentYellow,
+                size: 50,
+              ),
             ),
             const SizedBox(height: 24),
             const CircularProgressIndicator(color: AppColors.darkNavy),

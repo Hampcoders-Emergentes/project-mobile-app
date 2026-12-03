@@ -54,17 +54,16 @@ class ConsumptionCard extends StatelessWidget {
                     SizedBox(height: 2),
                     Text(
                       'Este mes',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppColors.grayText,
-                      ),
+                      style: TextStyle(fontSize: 14, color: AppColors.grayText),
                     ),
                   ],
                 ),
                 if (data != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.greenBg,
                       borderRadius: BorderRadius.circular(6),
@@ -104,10 +103,7 @@ class ConsumptionCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   const Text(
                     'kWh',
-                    style: TextStyle(
-                      fontSize: 20,
-                      color: AppColors.grayText,
-                    ),
+                    style: TextStyle(fontSize: 20, color: AppColors.grayText),
                   ),
                 ],
               ),

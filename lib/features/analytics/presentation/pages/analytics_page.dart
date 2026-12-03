@@ -44,9 +44,9 @@ class AnalyticsPage extends StatelessWidget {
                       return PeriodTabs(
                         selectedIndex: state.selectedPeriod,
                         onSelected: (index) {
-                          context
-                              .read<AnalyticsBloc>()
-                              .add(SelectPeriod(index: index));
+                          context.read<AnalyticsBloc>().add(
+                            SelectPeriod(index: index),
+                          );
                         },
                       );
                     },

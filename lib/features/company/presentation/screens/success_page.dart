@@ -6,9 +6,9 @@ class SuccessPage extends StatelessWidget {
   const SuccessPage({super.key});
 
   void _goToDetail(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const ResumenFacturaPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const ResumenFacturaPage()));
   }
 
   void _goHome(BuildContext context) {
@@ -29,7 +29,9 @@ class SuccessPage extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: AppColors.borderLight.withValues(alpha: 0.6)),
+                border: Border.all(
+                  color: AppColors.borderLight.withValues(alpha: 0.6),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFF0F172A).withValues(alpha: 0.05),
@@ -121,11 +123,17 @@ class SuccessPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Container(height: 1, color: AppColors.borderLight.withValues(alpha: 0.6)),
+          Container(
+            height: 1,
+            color: AppColors.borderLight.withValues(alpha: 0.6),
+          ),
           const SizedBox(height: 20),
           _buildDetailField('ID de Solicitud', '#EL-8492-FX'),
           const SizedBox(height: 20),
-          _buildDetailField('Tipo de Servicio', 'Revisión de Tablero Principal'),
+          _buildDetailField(
+            'Tipo de Servicio',
+            'Revisión de Tablero Principal',
+          ),
           const SizedBox(height: 20),
           _buildDetailField(
             'Dirección de la Propiedad',

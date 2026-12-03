@@ -84,7 +84,9 @@ class _CompanyDrawerState extends State<CompanyDrawer> {
         decoration: BoxDecoration(
           color: AppColors.appBarBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.borderLight.withValues(alpha: 0.3)),
+          border: Border.all(
+            color: AppColors.borderLight.withValues(alpha: 0.3),
+          ),
         ),
         child: Row(
           children: [
@@ -112,14 +114,14 @@ class _CompanyDrawerState extends State<CompanyDrawer> {
                   ),
                   Text(
                     'ElectroLink Enterprise',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.grayText,
-                    ),
+                    style: TextStyle(fontSize: 13, color: AppColors.grayText),
                   ),
                   const SizedBox(height: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.planBadgeBg,
                       borderRadius: BorderRadius.circular(4),
@@ -234,7 +236,7 @@ class _CompanyDrawerState extends State<CompanyDrawer> {
             onTap: () {
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(builder: (_) => const AuthScreen()),
-                    (route) => false,
+                (route) => false,
               );
             },
             child: Padding(
@@ -301,7 +303,9 @@ class _NavItem extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                  color: isActive ? AppColors.drawerActiveText : AppColors.darkNavy,
+                  color: isActive
+                      ? AppColors.drawerActiveText
+                      : AppColors.darkNavy,
                 ),
               ),
             ),

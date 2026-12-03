@@ -32,9 +32,7 @@ class PowerChart extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           height: 192,
-          child: CustomPaint(
-            painter: _SeriesPainter(points: points),
-          ),
+          child: CustomPaint(painter: _SeriesPainter(points: points)),
         ),
         const SizedBox(height: 16),
         Row(

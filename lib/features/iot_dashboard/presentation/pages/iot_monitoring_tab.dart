@@ -31,9 +31,7 @@ class IotMonitoringTab extends StatelessWidget {
     final client = ApiClient(baseUrl: ApiEndpoints.baseUrl);
     final repo = OnboardingRepositoryImpl(client);
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => OnboardingWizardPage(repository: repo),
-      ),
+      MaterialPageRoute(builder: (_) => OnboardingWizardPage(repository: repo)),
     );
   }
 
@@ -77,8 +75,11 @@ class IotMonitoringTab extends StatelessWidget {
             onTap: onMenuTap,
             child: Container(
               padding: const EdgeInsets.all(8),
-              child:
-                  const Icon(Icons.menu, size: 18, color: AppColors.darkNavy),
+              child: const Icon(
+                Icons.menu,
+                size: 18,
+                color: AppColors.darkNavy,
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -111,9 +112,9 @@ class IotMonitoringTab extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             OutlinedButton(
-              onPressed: () => context
-                  .read<IotDashboardBloc>()
-                  .add(const FetchIotDashboard()),
+              onPressed: () => context.read<IotDashboardBloc>().add(
+                const FetchIotDashboard(),
+              ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.darkNavy,
                 side: const BorderSide(color: AppColors.darkNavy),
@@ -157,7 +158,9 @@ class IotMonitoringTab extends StatelessWidget {
                   onTap: () => _openOnboarding(context),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 6),
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.darkNavy,
                       borderRadius: BorderRadius.circular(8),

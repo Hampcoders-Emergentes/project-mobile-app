@@ -9,12 +9,12 @@ class ProfileRepository {
 
   Future<void> completeAsHomeowner(Map<String, dynamic> data) async {
     try {
-      await _client.post(
-        ApiEndpoints.completeHomeowner,
-        data: data,
-      );
+      await _client.post(ApiEndpoints.completeHomeowner, data: data);
     } on DioException catch (e) {
-      final msg = e.response?.data?['message']?.toString() ?? e.message ?? 'Error al completar perfil';
+      final msg =
+          e.response?.data?['message']?.toString() ??
+          e.message ??
+          'Error al completar perfil';
       throw Exception(msg);
     }
   }

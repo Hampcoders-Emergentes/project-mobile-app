@@ -17,8 +17,11 @@ class ProfilePage extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.person_outline,
-                    size: 64, color: AppColors.lightGray),
+                const Icon(
+                  Icons.person_outline,
+                  size: 64,
+                  color: AppColors.lightGray,
+                ),
                 const SizedBox(height: 16),
                 const Text(
                   'Profile',
@@ -31,10 +34,7 @@ class ProfilePage extends StatelessWidget {
                 const SizedBox(height: 8),
                 const Text(
                   'Tu perfil y configuración.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColors.grayText,
-                  ),
+                  style: TextStyle(fontSize: 14, color: AppColors.grayText),
                 ),
               ],
             ),

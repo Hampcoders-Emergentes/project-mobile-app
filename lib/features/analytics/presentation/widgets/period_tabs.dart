@@ -34,7 +34,13 @@ class PeriodTabs extends StatelessWidget {
                 color: isSelected ? AppColors.darkNavy : Colors.transparent,
                 borderRadius: BorderRadius.circular(6),
                 boxShadow: isSelected
-                    ? const [BoxShadow(color: Color(0x0D000000), blurRadius: 1, offset: Offset(0, 1))]
+                    ? const [
+                        BoxShadow(
+                          color: Color(0x0D000000),
+                          blurRadius: 1,
+                          offset: Offset(0, 1),
+                        ),
+                      ]
                     : null,
               ),
               child: Text(

@@ -30,31 +30,31 @@ class ConsumptionReport extends Equatable {
       reportId: json['reportId'] as String? ?? '',
       ownerId: json['ownerId'] as String? ?? '',
       propertyId: json['propertyId'] as String? ?? '',
-      periodStart:
-          DateTime.tryParse(json['periodStart'] as String? ?? '')?.toUtc(),
-      periodEnd:
-          DateTime.tryParse(json['periodEnd'] as String? ?? '')?.toUtc(),
-      generatedAt:
-          DateTime.tryParse(json['generatedAt'] as String? ?? '')?.toUtc(),
+      periodStart: DateTime.tryParse(
+        json['periodStart'] as String? ?? '',
+      )?.toUtc(),
+      periodEnd: DateTime.tryParse(json['periodEnd'] as String? ?? '')?.toUtc(),
+      generatedAt: DateTime.tryParse(
+        json['generatedAt'] as String? ?? '',
+      )?.toUtc(),
       exportFormat: json['exportFormat'] as String? ?? '',
       downloadUrl: json['downloadUrl'] as String? ?? '',
-      expiresAt:
-          DateTime.tryParse(json['expiresAt'] as String? ?? '')?.toUtc(),
+      expiresAt: DateTime.tryParse(json['expiresAt'] as String? ?? '')?.toUtc(),
       isGenerated: json['isGenerated'] as bool? ?? false,
     );
   }
 
   @override
   List<Object?> get props => [
-        reportId,
-        ownerId,
-        propertyId,
-        periodStart,
-        periodEnd,
-        generatedAt,
-        exportFormat,
-        downloadUrl,
-        expiresAt,
-        isGenerated,
-      ];
+    reportId,
+    ownerId,
+    propertyId,
+    periodStart,
+    periodEnd,
+    generatedAt,
+    exportFormat,
+    downloadUrl,
+    expiresAt,
+    isGenerated,
+  ];
 }

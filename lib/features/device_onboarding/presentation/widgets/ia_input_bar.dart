@@ -5,11 +5,7 @@ class IaInputBar extends StatefulWidget {
   final void Function(String message) onSend;
   final bool isLoading;
 
-  const IaInputBar({
-    super.key,
-    required this.onSend,
-    this.isLoading = false,
-  });
+  const IaInputBar({super.key, required this.onSend, this.isLoading = false});
 
   @override
   State<IaInputBar> createState() => _IaInputBarState();
@@ -83,8 +79,11 @@ class _IaInputBarState extends State<IaInputBar> {
                           color: Colors.white,
                         ),
                       )
-                    : const Icon(Icons.send_rounded,
-                        size: 18, color: Colors.white),
+                    : const Icon(
+                        Icons.send_rounded,
+                        size: 18,
+                        color: Colors.white,
+                      ),
               ),
             ),
           ),

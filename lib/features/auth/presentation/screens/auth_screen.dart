@@ -37,9 +37,9 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   void _goToRegister() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RegisterScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const RegisterScreen()));
   }
 
   void _onAuthStateChange(BuildContext context, AuthState state) {
@@ -67,9 +67,9 @@ class _AuthScreenState extends State<AuthScreen> {
         MaterialPageRoute(builder: (_) => destination),
       );
     } else if (state is AuthError) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(state.message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(state.message)));
     }
   }
 
@@ -89,7 +89,10 @@ class _AuthScreenState extends State<AuthScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 40,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
@@ -98,7 +101,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 20,
                           offset: const Offset(0, 10),
-                        )
+                        ),
                       ],
                     ),
                     child: Column(
@@ -110,12 +113,20 @@ class _AuthScreenState extends State<AuthScreen> {
                             color: const Color(0xFF1E2746),
                             borderRadius: BorderRadius.circular(15),
                           ),
-                          child: const Icon(Icons.bolt, color: Color(0xFFFFD54F), size: 50),
+                          child: const Icon(
+                            Icons.bolt,
+                            color: Color(0xFFFFD54F),
+                            size: 50,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         const Text(
                           'ElectroLink',
-                          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1E2746)),
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1E2746),
+                          ),
                         ),
                         const Text(
                           'Tu energía bajo control',
@@ -142,7 +153,13 @@ class _AuthScreenState extends State<AuthScreen> {
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             onPressed: () {},
-                            child: const Text('¿Olvidaste tu contraseña?', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                            child: const Text(
+                              '¿Olvidaste tu contraseña?',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.black54,
+                              ),
+                            ),
                           ),
                         ),
 
@@ -155,14 +172,19 @@ class _AuthScreenState extends State<AuthScreen> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF1E2746),
                               foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
                             onPressed: isLoading ? null : _submit,
                             child: isLoading
                                 ? const SizedBox(
                                     height: 20,
                                     width: 20,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
                                   )
                                 : const Text('Iniciar Sesión'),
                           ),
@@ -177,10 +199,15 @@ class _AuthScreenState extends State<AuthScreen> {
                             style: OutlinedButton.styleFrom(
                               backgroundColor: const Color(0xFFD1E4FF),
                               side: BorderSide.none,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
                             onPressed: _goToRegister,
-                            child: const Text('Registrarse', style: TextStyle(color: Color(0xFF1E2746))),
+                            child: const Text(
+                              'Registrarse',
+                              style: TextStyle(color: Color(0xFF1E2746)),
+                            ),
                           ),
                         ),
                       ],
@@ -193,7 +220,10 @@ class _AuthScreenState extends State<AuthScreen> {
                       Expanded(child: Divider()),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 10),
-                        child: Text('O CONTINUAR CON', style: TextStyle(color: Colors.grey, fontSize: 10)),
+                        child: Text(
+                          'O CONTINUAR CON',
+                          style: TextStyle(color: Colors.grey, fontSize: 10),
+                        ),
                       ),
                       Expanded(child: Divider()),
                     ],
@@ -201,9 +231,13 @@ class _AuthScreenState extends State<AuthScreen> {
                   const SizedBox(height: 20),
                   Row(
                     children: [
-                      Expanded(child: SocialButton(label: 'Google', iconText: 'G')),
+                      Expanded(
+                        child: SocialButton(label: 'Google', iconText: 'G'),
+                      ),
                       const SizedBox(width: 15),
-                      Expanded(child: SocialButton(label: 'Apple', iconText: 'A')),
+                      Expanded(
+                        child: SocialButton(label: 'Apple', iconText: 'A'),
+                      ),
                     ],
                   ),
                 ],

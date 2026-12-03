@@ -10,10 +10,12 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
   final SubscriptionRepository _repository;
 
   SubscriptionBloc({SubscriptionRepository? repository, ApiClient? client})
-      : _repository = repository ??
-            SubscriptionRepositoryImpl(
-                client ?? ApiClient(baseUrl: ApiEndpoints.baseUrl)),
-        super(const SubscriptionInitial()) {
+    : _repository =
+          repository ??
+          SubscriptionRepositoryImpl(
+            client ?? ApiClient(baseUrl: ApiEndpoints.baseUrl),
+          ),
+      super(const SubscriptionInitial()) {
     on<FetchSubscription>(_onFetch);
     on<ChangePlanRequested>(_onChangePlan);
     on<CancelSubscriptionRequested>(_onCancel);
@@ -21,7 +23,9 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
   }
 
   Future<void> _onFetch(
-      FetchSubscription event, Emitter<SubscriptionState> emit) async {
+    FetchSubscription event,
+    Emitter<SubscriptionState> emit,
+  ) async {
     emit(const SubscriptionLoading());
     try {
       final data = await _repository.fetchSubscription();
@@ -32,7 +36,9 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
   }
 
   Future<void> _onChangePlan(
-      ChangePlanRequested event, Emitter<SubscriptionState> emit) async {
+    ChangePlanRequested event,
+    Emitter<SubscriptionState> emit,
+  ) async {
     final current = state;
     if (current is SubscriptionLoaded) {
       emit(current.copyWith(isActionLoading: true));
@@ -55,9 +61,14 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
   }
 
   Future<void> _onCancel(
-      CancelSubscriptionRequested event, Emitter<SubscriptionState> emit) async {
+    CancelSubscriptionRequested event,
+    Emitter<SubscriptionState> emit,
+  ) async {
     try {
-      final success = await _repository.cancelSubscription(event.reason, feedback: event.feedback);
+      final success = await _repository.cancelSubscription(
+        event.reason,
+        feedback: event.feedback,
+      );
       if (success) {
         final data = await _repository.fetchSubscription();
         emit(SubscriptionLoaded(data));
@@ -70,7 +81,9 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
   }
 
   Future<void> _onOpenPortal(
-      OpenPortalRequested event, Emitter<SubscriptionState> emit) async {
+    OpenPortalRequested event,
+    Emitter<SubscriptionState> emit,
+  ) async {
     final current = state;
     if (current is SubscriptionLoaded) {
       emit(current.copyWith(isActionLoading: true));

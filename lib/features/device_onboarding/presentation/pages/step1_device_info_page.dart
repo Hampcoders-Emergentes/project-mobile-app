@@ -34,21 +34,24 @@ class _Step1DeviceInfoPageState extends State<Step1DeviceInfoPage> {
   }
 
   bool get _isValid =>
-      _deviceType != null &&
-      _primaryUseController.text.trim().isNotEmpty;
+      _deviceType != null && _primaryUseController.text.trim().isNotEmpty;
 
   void _submit() {
     if (!_isValid) return;
 
     final bloc = context.read<OnboardingBloc>();
-    bloc.add(SubmitDeviceInfo(DeviceOnboardingRequest(
-      deviceType: _deviceType!,
-      nominalVoltage: _nominalVoltage,
-      dailyUsageHours: _dailyUsageHours,
-      occupants: _occupants,
-      locationType: _locationType,
-      primaryUse: _primaryUseController.text.trim(),
-    )));
+    bloc.add(
+      SubmitDeviceInfo(
+        DeviceOnboardingRequest(
+          deviceType: _deviceType!,
+          nominalVoltage: _nominalVoltage,
+          dailyUsageHours: _dailyUsageHours,
+          occupants: _occupants,
+          locationType: _locationType,
+          primaryUse: _primaryUseController.text.trim(),
+        ),
+      ),
+    );
   }
 
   @override
@@ -61,7 +64,8 @@ class _Step1DeviceInfoPageState extends State<Step1DeviceInfoPage> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             children: [
               ChatBubble(
-                text: '¡Hola! Voy a ayudarte a configurar tu dispositivo. '
+                text:
+                    '¡Hola! Voy a ayudarte a configurar tu dispositivo. '
                     '¿Qué tipo de equipo deseas monitorear?',
                 isUser: false,
               ),
@@ -129,7 +133,8 @@ class _Step1DeviceInfoPageState extends State<Step1DeviceInfoPage> {
               ],
               if (_questionIndex >= 4) ...[
                 ChatBubble(
-                  text: '¿El equipo está en un entorno residencial, comercial o industrial?',
+                  text:
+                      '¿El equipo está en un entorno residencial, comercial o industrial?',
                   isUser: false,
                 ),
                 const SizedBox(height: 8),
@@ -144,7 +149,8 @@ class _Step1DeviceInfoPageState extends State<Step1DeviceInfoPage> {
               ],
               if (_questionIndex >= 5) ...[
                 ChatBubble(
-                  text: '¿Cuál es el uso principal del dispositivo? '
+                  text:
+                      '¿Cuál es el uso principal del dispositivo? '
                       'Cuéntame brevemente para ajustar mejor los umbrales.',
                   isUser: false,
                 ),
@@ -200,8 +206,7 @@ class _Step1DeviceInfoPageState extends State<Step1DeviceInfoPage> {
                   ),
                   child: const Text(
                     'Analizar con IA',
-                    style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

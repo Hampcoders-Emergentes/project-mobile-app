@@ -94,10 +94,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     return _client!;
   }
 
-  Future<void> _onAppStarted(
-    AppStarted event,
-    Emitter<AuthState> emit,
-  ) async {
+  Future<void> _onAppStarted(AppStarted event, Emitter<AuthState> emit) async {
     await _tokenService.loadToken();
     if (_tokenService.token != null) {
       final token = _tokenService.token!;
@@ -105,12 +102,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final email = _jwtEmail(token);
       final profileId = _jwtProfileId(token);
       final role = _jwtRole(token);
-      emit(AuthAuthenticated(
+      emit(
+        AuthAuthenticated(
           token: token,
           userId: userId,
           email: email,
           profileId: profileId,
-          role: role));
+          role: role,
+        ),
+      );
     } else {
       emit(AuthUnauthenticated());
     }
@@ -124,10 +124,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       final response = await _apiClient.post(
         '/Authentication/sign-in',
-        data: {
-          'email': event.email,
-          'password': event.password,
-        },
+        data: {'email': event.email, 'password': event.password},
       );
       final data = response.data as Map<String, dynamic>;
       final token = data['token'] as String;
@@ -136,14 +133,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final profileId = _jwtProfileId(token);
       final role = data['role'] as String? ?? _jwtRole(token);
       await _tokenService.saveToken(token);
-      emit(AuthAuthenticated(
+      emit(
+        AuthAuthenticated(
           token: token,
           userId: userId,
           email: email,
           profileId: profileId,
-          role: role));
+          role: role,
+        ),
+      );
     } on DioException catch (e) {
-      final msg = e.response?.data?['message']?.toString() ?? e.message ?? 'Error de conexión';
+      final msg =
+          e.response?.data?['message']?.toString() ??
+          e.message ??
+          'Error de conexión';
       emit(AuthError(msg));
     } catch (e) {
       emit(AuthError(e.toString()));
@@ -171,15 +174,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final email = data['email'] as String;
       final profileId = _jwtProfileId(token);
       await _tokenService.saveToken(token);
-      emit(AuthAuthenticated(
+      emit(
+        AuthAuthenticated(
           token: token,
           userId: userId,
           email: email,
           profileId: profileId,
           role: event.role,
-          isNewUser: true));
+          isNewUser: true,
+        ),
+      );
     } on DioException catch (e) {
-      final msg = e.response?.data?['message']?.toString() ?? e.message ?? 'Error de conexión';
+      final msg =
+          e.response?.data?['message']?.toString() ??
+          e.message ??
+          'Error de conexión';
       emit(AuthError(msg));
     } catch (e) {
       emit(AuthError(e.toString()));

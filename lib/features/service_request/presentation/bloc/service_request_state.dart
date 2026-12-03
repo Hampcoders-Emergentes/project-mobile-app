@@ -19,10 +19,15 @@ class ServiceRequestState extends Equatable {
     return ServiceRequestState(
       currentStep: currentStep ?? this.currentStep,
       selectedProperty: selectedProperty ?? this.selectedProperty,
-      selectedServiceCategory: selectedServiceCategory ?? this.selectedServiceCategory,
+      selectedServiceCategory:
+          selectedServiceCategory ?? this.selectedServiceCategory,
     );
   }
 
   @override
-  List<Object> get props => [currentStep, selectedProperty, selectedServiceCategory];
+  List<Object> get props => [
+    currentStep,
+    selectedProperty,
+    selectedServiceCategory,
+  ];
 }

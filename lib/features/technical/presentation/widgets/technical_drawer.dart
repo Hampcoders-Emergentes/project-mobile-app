@@ -20,14 +20,16 @@ class TechnicalDrawer extends StatelessWidget {
           children: [
             // Encabezado del menú (Perfil del Técnico)
             UserAccountsDrawerHeader(
-              decoration: const BoxDecoration(
-                color: Color(0xFF1E2746),
-              ),
+              decoration: const BoxDecoration(color: Color(0xFF1E2746)),
               currentAccountPicture: const CircleAvatar(
                 backgroundColor: Colors.white,
                 child: Text(
                   'L',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1E2746)),
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E2746),
+                  ),
                 ),
               ),
               accountName: const Text(
@@ -41,11 +43,7 @@ class TechnicalDrawer extends StatelessWidget {
             ),
 
             // Opciones del Menú Coincidentes con el Dashboard e Index
-            _buildDrawerItem(
-              icon: Icons.home,
-              title: 'Home',
-              index: 0,
-            ),
+            _buildDrawerItem(icon: Icons.home, title: 'Home', index: 0),
             _buildDrawerItem(
               icon: Icons.grid_view,
               title: 'Mi Catálogo',
@@ -73,7 +71,13 @@ class TechnicalDrawer extends StatelessWidget {
             // Opción de Cerrar Sesión al final
             ListTile(
               leading: const Icon(Icons.logout, color: Colors.redAccent),
-              title: const Text('Cerrar Sesión', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+              title: const Text(
+                'Cerrar Sesión',
+                style: TextStyle(
+                  color: Colors.redAccent,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               onTap: () {
                 Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(builder: (_) => const AuthScreen()),
@@ -110,7 +114,9 @@ class TechnicalDrawer extends StatelessWidget {
       ),
       selected: isSelected,
       selectedTileColor: const Color(0xFFF5F8FF),
-      onTap: () => onMenuSelected(index), // Llama al callback pasando el índice seleccionado
+      onTap: () => onMenuSelected(
+        index,
+      ), // Llama al callback pasando el índice seleccionado
     );
   }
 }

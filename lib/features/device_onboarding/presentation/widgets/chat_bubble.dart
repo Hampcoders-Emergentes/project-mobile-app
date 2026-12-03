@@ -21,8 +21,9 @@ class ChatBubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
-        mainAxisAlignment:
-            isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isUser) ...[
@@ -71,8 +72,7 @@ class ChatBubble extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 13,
                             height: 1.4,
-                            color:
-                                isUser ? Colors.white : AppColors.darkText,
+                            color: isUser ? Colors.white : AppColors.darkText,
                           ),
                         ),
                   if (trailing != null) ...[

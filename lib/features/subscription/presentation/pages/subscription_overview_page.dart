@@ -153,8 +153,11 @@ class SubscriptionOverviewPage extends StatelessWidget {
                   color: const Color(0xFFE4E6F9),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.sensors,
-                    size: 24, color: Color(0xFF3E4784)),
+                child: const Icon(
+                  Icons.sensors,
+                  size: 24,
+                  color: Color(0xFF3E4784),
+                ),
               ),
             ],
           ),
@@ -312,7 +315,10 @@ class SubscriptionOverviewPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Container(height: 1, color: AppColors.borderLight.withValues(alpha: 0.5)),
+          Container(
+            height: 1,
+            color: AppColors.borderLight.withValues(alpha: 0.5),
+          ),
           const SizedBox(height: 20),
           const Text(
             'Costo por Nodo',
@@ -359,8 +365,11 @@ class SubscriptionOverviewPage extends StatelessWidget {
           const SizedBox(height: 6),
           const Row(
             children: [
-              Icon(Icons.calendar_today_outlined,
-                  size: 18, color: AppColors.darkText),
+              Icon(
+                Icons.calendar_today_outlined,
+                size: 18,
+                color: AppColors.darkText,
+              ),
               SizedBox(width: 8),
               Text(
                 '1 de Agosto, 2026',
@@ -397,9 +406,15 @@ class SubscriptionOverviewPage extends StatelessWidget {
             ),
           ),
           _buildPaymentRow('INV-2026-07A', '1 Jul,\n2026', r'$180.00'),
-          Container(height: 1, color: AppColors.borderLight.withValues(alpha: 0.4)),
+          Container(
+            height: 1,
+            color: AppColors.borderLight.withValues(alpha: 0.4),
+          ),
           _buildPaymentRow('INV-2026-06A', '1 Jun,\n2026', r'$180.00'),
-          Container(height: 1, color: AppColors.borderLight.withValues(alpha: 0.4)),
+          Container(
+            height: 1,
+            color: AppColors.borderLight.withValues(alpha: 0.4),
+          ),
           _buildPaymentRow('INV-2026-05A', '1 May,\n2026', r'$180.00'),
         ],
       ),
@@ -450,8 +465,10 @@ class SubscriptionOverviewPage extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerRight,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFF86F0C0),
                   borderRadius: BorderRadius.circular(999),

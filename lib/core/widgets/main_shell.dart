@@ -94,7 +94,8 @@ class _MainShellState extends State<MainShell> {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                        builder: (_) => const ServiceRequestPage()),
+                      builder: (_) => const ServiceRequestPage(),
+                    ),
                   );
                 },
                 backgroundColor: AppColors.primaryBlue,

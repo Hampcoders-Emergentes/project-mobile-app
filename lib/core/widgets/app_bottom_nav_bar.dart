@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -52,12 +51,15 @@ class AppBottomNavBar extends StatelessWidget {
                 onTap: () => onTap(index),
                 child: Container(
                   // Reducido el padding horizontal interno de 12 a 4 para evitar desbordamientos
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 6,
+                  ),
                   decoration: isActive
                       ? BoxDecoration(
-                    color: AppColors.accentYellow,
-                    borderRadius: BorderRadius.circular(9999),
-                  )
+                          color: AppColors.accentYellow,
+                          borderRadius: BorderRadius.circular(9999),
+                        )
                       : null,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -65,18 +67,24 @@ class AppBottomNavBar extends StatelessWidget {
                       Icon(
                         item.icon,
                         size: 18,
-                        color: isActive ? AppColors.darkNavy : AppColors.grayText,
+                        color: isActive
+                            ? AppColors.darkNavy
+                            : AppColors.grayText,
                       ),
                       const SizedBox(height: 4),
-                      Flexible( // Flexible evita que el texto rompa el diseño si es muy largo
+                      Flexible(
+                        // Flexible evita que el texto rompa el diseño si es muy largo
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
                             item.label,
                             style: TextStyle(
-                              fontSize: 11, // Reducido ligeramente de 12 a 11 para asegurar espacio
+                              fontSize:
+                                  11, // Reducido ligeramente de 12 a 11 para asegurar espacio
                               fontWeight: FontWeight.w500,
-                              color: isActive ? AppColors.darkNavy : AppColors.grayText,
+                              color: isActive
+                                  ? AppColors.darkNavy
+                                  : AppColors.grayText,
                             ),
                           ),
                         ),

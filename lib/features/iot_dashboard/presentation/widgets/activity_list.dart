@@ -44,7 +44,10 @@ class ActivityList extends StatelessWidget {
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0)
               const Divider(
-                  height: 1, thickness: 1, color: AppColors.lightGray),
+                height: 1,
+                thickness: 1,
+                color: AppColors.lightGray,
+              ),
             _ActivityRow(item: items[i]),
           ],
         ],
@@ -59,10 +62,10 @@ class _ActivityRow extends StatelessWidget {
   const _ActivityRow({required this.item});
 
   IconData get _icon => switch (item.type) {
-        ActivityType.alert => Icons.warning_amber_rounded,
-        ActivityType.report => Icons.description_outlined,
-        ActivityType.service => Icons.build_outlined,
-      };
+    ActivityType.alert => Icons.warning_amber_rounded,
+    ActivityType.report => Icons.description_outlined,
+    ActivityType.service => Icons.build_outlined,
+  };
 
   @override
   Widget build(BuildContext context) {

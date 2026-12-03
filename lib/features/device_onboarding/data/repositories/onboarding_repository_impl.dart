@@ -10,20 +10,27 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   OnboardingRepositoryImpl(this._client);
 
   @override
-  Future<DeviceOnboardingAnalysis> analyze(DeviceOnboardingRequest request) async {
+  Future<DeviceOnboardingAnalysis> analyze(
+    DeviceOnboardingRequest request,
+  ) async {
     try {
       final response = await _client.post(
         ApiEndpoints.analyzeOnboarding,
         data: request.toJson(),
       );
-      return DeviceOnboardingAnalysis.fromJson(response.data as Map<String, dynamic>);
+      return DeviceOnboardingAnalysis.fromJson(
+        response.data as Map<String, dynamic>,
+      );
     } on DioException catch (e) {
       throw Exception('Error al analizar el dispositivo: ${e.message}');
     }
   }
 
   @override
-  Future<void> confirmThresholds(String profileId, SuggestedThresholds thresholds) async {
+  Future<void> confirmThresholds(
+    String profileId,
+    SuggestedThresholds thresholds,
+  ) async {
     try {
       await _client.put(
         ApiEndpoints.thresholds(profileId),
@@ -35,16 +42,18 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   }
 
   @override
-  Future<DeviceOnboardingAnalysis> adjustAnalysis(String analysisId, String userMessage) async {
+  Future<DeviceOnboardingAnalysis> adjustAnalysis(
+    String analysisId,
+    String userMessage,
+  ) async {
     try {
       final response = await _client.post(
         ApiEndpoints.adjustOnboarding,
-        data: {
-          'analysisId': analysisId,
-          'userMessage': userMessage,
-        },
+        data: {'analysisId': analysisId, 'userMessage': userMessage},
       );
-      return DeviceOnboardingAnalysis.fromJson(response.data as Map<String, dynamic>);
+      return DeviceOnboardingAnalysis.fromJson(
+        response.data as Map<String, dynamic>,
+      );
     } on DioException catch (e) {
       throw Exception('Error al ajustar: ${e.message}');
     }

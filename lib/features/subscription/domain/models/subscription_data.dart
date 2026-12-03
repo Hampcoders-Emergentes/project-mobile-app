@@ -87,18 +87,18 @@ class SubscriptionData extends Equatable {
 
   @override
   List<Object?> get props => [
-        planName,
-        price,
-        status,
-        cancelAtPeriodEnd,
-        billingCycle ?? '',
-        periodEnd ?? '',
-        monthlyRequestsUsed ?? 0,
-        monthlyRequestsLimit ?? 0,
-        gracePeriodEndsAt ?? '',
-        features,
-        payments,
-      ];
+    planName,
+    price,
+    status,
+    cancelAtPeriodEnd,
+    billingCycle ?? '',
+    periodEnd ?? '',
+    monthlyRequestsUsed ?? 0,
+    monthlyRequestsLimit ?? 0,
+    gracePeriodEndsAt ?? '',
+    features,
+    payments,
+  ];
 }
 
 class PaymentEntry extends Equatable {

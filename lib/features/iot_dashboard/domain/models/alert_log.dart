@@ -56,12 +56,15 @@ class AlertLogEntry extends Equatable {
       status: json['status'] as String? ?? '',
       circuitId: json['circuitId'] as String? ?? '',
       serviceRequestId: json['serviceRequestId'] as String?,
-      triggeredAt:
-          DateTime.tryParse(json['triggeredAt'] as String? ?? '')?.toUtc(),
-      acknowledgedAt:
-          DateTime.tryParse(json['acknowledgedAt'] as String? ?? '')?.toUtc(),
-      resolvedAt:
-          DateTime.tryParse(json['resolvedAt'] as String? ?? '')?.toUtc(),
+      triggeredAt: DateTime.tryParse(
+        json['triggeredAt'] as String? ?? '',
+      )?.toUtc(),
+      acknowledgedAt: DateTime.tryParse(
+        json['acknowledgedAt'] as String? ?? '',
+      )?.toUtc(),
+      resolvedAt: DateTime.tryParse(
+        json['resolvedAt'] as String? ?? '',
+      )?.toUtc(),
     );
   }
 
@@ -73,18 +76,18 @@ class AlertLogEntry extends Equatable {
 
   @override
   List<Object?> get props => [
-        entryId,
-        sourceEventId,
-        sourceBC,
-        alertType,
-        severity,
-        status,
-        circuitId,
-        serviceRequestId,
-        triggeredAt,
-        acknowledgedAt,
-        resolvedAt,
-      ];
+    entryId,
+    sourceEventId,
+    sourceBC,
+    alertType,
+    severity,
+    status,
+    circuitId,
+    serviceRequestId,
+    triggeredAt,
+    acknowledgedAt,
+    resolvedAt,
+  ];
 }
 
 class AlertLog extends Equatable {
@@ -99,12 +102,16 @@ class AlertLog extends Equatable {
   });
 
   factory AlertLog.fromJson(Map<String, dynamic> json) {
-    final entries = (json['entries'] as List<dynamic>? ?? [])
-        .whereType<Map<String, dynamic>>()
-        .map(AlertLogEntry.fromJson)
-        .toList()
-      ..sort((a, b) => (b.triggeredAt ?? DateTime(0))
-          .compareTo(a.triggeredAt ?? DateTime(0)));
+    final entries =
+        (json['entries'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(AlertLogEntry.fromJson)
+            .toList()
+          ..sort(
+            (a, b) => (b.triggeredAt ?? DateTime(0)).compareTo(
+              a.triggeredAt ?? DateTime(0),
+            ),
+          );
     return AlertLog(
       logId: json['logId'] as String? ?? '',
       ownerId: json['ownerId'] as String? ?? '',

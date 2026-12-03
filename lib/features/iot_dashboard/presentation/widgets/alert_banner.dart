@@ -14,10 +14,12 @@ class AlertBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCritical = alert.severity == AlertSeverity.critical;
-    final circuit =
-        alert.circuitId.isNotEmpty ? ' en circuito ${alert.circuitId}' : '';
-    final when =
-        alert.triggeredAt != null ? ' ${IotFormat.relative(alert.triggeredAt!)}.' : '';
+    final circuit = alert.circuitId.isNotEmpty
+        ? ' en circuito ${alert.circuitId}'
+        : '';
+    final when = alert.triggeredAt != null
+        ? ' ${IotFormat.relative(alert.triggeredAt!)}.'
+        : '';
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -29,8 +31,11 @@ class AlertBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_rounded,
-              size: 24, color: AppColors.errorRed),
+          const Icon(
+            Icons.warning_rounded,
+            size: 24,
+            color: AppColors.errorRed,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -60,8 +65,7 @@ class AlertBanner extends StatelessWidget {
           GestureDetector(
             onTap: onViewDetails,
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 color: const Color(0xFF93000A),
                 borderRadius: BorderRadius.circular(8),

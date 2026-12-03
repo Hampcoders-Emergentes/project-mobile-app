@@ -44,7 +44,8 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
   Widget build(BuildContext context) {
     return BlocBuilder<OnboardingBloc, OnboardingState>(
       builder: (context, state) {
-        final currentState = state is OnboardingStep3Adjusting ||
+        final currentState =
+            state is OnboardingStep3Adjusting ||
                 state is OnboardingConfirming ||
                 state is OnboardingConfirmError ||
                 state is OnboardingAdjustingWithAI ||
@@ -55,22 +56,24 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
         final analysis = currentState is OnboardingStep3Adjusting
             ? currentState.analysis
             : currentState is OnboardingConfirming
-                ? currentState.analysis
-                : currentState is OnboardingConfirmError
-                    ? currentState.analysis
-                    : currentState is OnboardingAdjustingWithAI
-                        ? currentState.currentAnalysis
-                        : currentState is OnboardingAdjustError
-                            ? currentState.currentAnalysis
-                            : widget.analysis;
+            ? currentState.analysis
+            : currentState is OnboardingConfirmError
+            ? currentState.analysis
+            : currentState is OnboardingAdjustingWithAI
+            ? currentState.currentAnalysis
+            : currentState is OnboardingAdjustError
+            ? currentState.currentAnalysis
+            : widget.analysis;
 
         final thresholds = analysis.suggestedThresholds;
         final isConfirming = state is OnboardingConfirming;
-        final confirmError =
-            state is OnboardingConfirmError ? state.message : null;
+        final confirmError = state is OnboardingConfirmError
+            ? state.message
+            : null;
         final isAdjustingWithAI = state is OnboardingAdjustingWithAI;
-        final adjustError =
-            state is OnboardingAdjustError ? state.message : null;
+        final adjustError = state is OnboardingAdjustError
+            ? state.message
+            : null;
 
         return Column(
           children: [
@@ -92,10 +95,7 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                   const SizedBox(height: 20),
                   const Text(
                     'Ajusta los umbrales manualmente o pídele a la IA que los modifique:',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.grayText,
-                    ),
+                    style: TextStyle(fontSize: 13, color: AppColors.grayText),
                   ),
                   const SizedBox(height: 12),
                   ThresholdSliderCard(
@@ -105,9 +105,9 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                     min: 100,
                     max: 400,
                     divisions: 30,
-                    onChanged: (v) => context
-                        .read<OnboardingBloc>()
-                        .add(AdjustThreshold('nominalVoltage', v)),
+                    onChanged: (v) => context.read<OnboardingBloc>().add(
+                      AdjustThreshold('nominalVoltage', v),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   ThresholdSliderCard(
@@ -118,9 +118,9 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                     max: 20000,
                     divisions: 40,
                     formatValue: (v) => '${v.toInt()}',
-                    onChanged: (v) => context
-                        .read<OnboardingBloc>()
-                        .add(AdjustThreshold('maxConsumptionWatts', v)),
+                    onChanged: (v) => context.read<OnboardingBloc>().add(
+                      AdjustThreshold('maxConsumptionWatts', v),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   ThresholdSliderCard(
@@ -130,9 +130,9 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                     min: 1,
                     max: 100,
                     divisions: 100,
-                    onChanged: (v) => context
-                        .read<OnboardingBloc>()
-                        .add(AdjustThreshold('maxCurrentAmps', v)),
+                    onChanged: (v) => context.read<OnboardingBloc>().add(
+                      AdjustThreshold('maxCurrentAmps', v),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   ThresholdSliderCard(
@@ -143,9 +143,9 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                     max: 1.0,
                     divisions: 50,
                     formatValue: (v) => v.toStringAsFixed(2),
-                    onChanged: (v) => context
-                        .read<OnboardingBloc>()
-                        .add(AdjustThreshold('minPowerFactor', v)),
+                    onChanged: (v) => context.read<OnboardingBloc>().add(
+                      AdjustThreshold('minPowerFactor', v),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   ThresholdSliderCard(
@@ -156,9 +156,9 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                     max: 60,
                     divisions: 10,
                     formatValue: (v) => '${v.toInt()}',
-                    onChanged: (v) => context
-                        .read<OnboardingBloc>()
-                        .add(AdjustThreshold('nominalFrequency', v)),
+                    onChanged: (v) => context.read<OnboardingBloc>().add(
+                      AdjustThreshold('nominalFrequency', v),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   ThresholdSliderCard(
@@ -169,10 +169,9 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                     max: 60,
                     divisions: 12,
                     formatValue: (v) => '${v.toInt()}',
-                    onChanged: (v) => context
-                        .read<OnboardingBloc>()
-                        .add(AdjustThreshold(
-                            'disconnectionThresholdMin', v.toInt())),
+                    onChanged: (v) => context.read<OnboardingBloc>().add(
+                      AdjustThreshold('disconnectionThresholdMin', v.toInt()),
+                    ),
                   ),
                   if (confirmError != null || adjustError != null) ...[
                     const SizedBox(height: 12),
@@ -185,14 +184,19 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.error_outline,
-                              size: 18, color: Colors.red),
+                          const Icon(
+                            Icons.error_outline,
+                            size: 18,
+                            color: Colors.red,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               confirmError ?? adjustError!,
                               style: const TextStyle(
-                                  fontSize: 12, color: Colors.red),
+                                fontSize: 12,
+                                color: Colors.red,
+                              ),
                             ),
                           ),
                         ],
@@ -206,15 +210,13 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                       onPressed: isConfirming || isAdjustingWithAI
                           ? null
                           : () {
-                                final authState =
-                                    context.read<AuthBloc>().state;
-                                if (authState is AuthAuthenticated) {
-                                  context
-                                      .read<OnboardingBloc>()
-                                      .add(ConfirmThresholds(
-                                          authState.profileId));
-                                }
-                              },
+                              final authState = context.read<AuthBloc>().state;
+                              if (authState is AuthAuthenticated) {
+                                context.read<OnboardingBloc>().add(
+                                  ConfirmThresholds(authState.profileId),
+                                );
+                              }
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.darkNavy,
                         foregroundColor: Colors.white,
@@ -237,7 +239,9 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                           : const Text(
                               'Confirmar y Guardar',
                               style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w600),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                     ),
                   ),
@@ -246,9 +250,9 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                     child: TextButton(
                       onPressed: isConfirming
                           ? null
-                          : () => context
-                              .read<OnboardingBloc>()
-                              .add(ResetOnboarding()),
+                          : () => context.read<OnboardingBloc>().add(
+                              ResetOnboarding(),
+                            ),
                       child: const Text('Volver al inicio'),
                     ),
                   ),
@@ -262,11 +266,8 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
                 final analysisId = analysis.analysisId;
                 if (analysisId != null) {
                   context.read<OnboardingBloc>().add(
-                        AdjustWithAI(
-                          analysisId: analysisId,
-                          userMessage: message,
-                        ),
-                      );
+                    AdjustWithAI(analysisId: analysisId, userMessage: message),
+                  );
                   _scrollToBottom();
                 }
               },
@@ -288,8 +289,11 @@ class _Step3ConfirmationPageState extends State<Step3ConfirmationPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.lightbulb_outline,
-              size: 18, color: AppColors.darkNavy),
+          const Icon(
+            Icons.lightbulb_outline,
+            size: 18,
+            color: AppColors.darkNavy,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

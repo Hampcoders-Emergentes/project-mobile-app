@@ -39,8 +39,11 @@ class CompanyProfilePage extends StatelessWidget {
                 const SizedBox(height: 24),
                 _buildMenuSection('Soporte', [
                   _buildMenuItem(Icons.help, 'Centro de Ayuda'),
-                  _buildMenuItem(Icons.exit_to_app, 'Cerrar Sesión',
-                      isLogout: true),
+                  _buildMenuItem(
+                    Icons.exit_to_app,
+                    'Cerrar Sesión',
+                    isLogout: true,
+                  ),
                 ]),
               ],
             ),
@@ -104,9 +107,7 @@ class CompanyProfilePage extends StatelessWidget {
         title,
         style: isLogout ? const TextStyle(color: Colors.red) : null,
       ),
-      trailing: isLogout
-          ? null
-          : const Icon(Icons.arrow_forward_ios, size: 16),
+      trailing: isLogout ? null : const Icon(Icons.arrow_forward_ios, size: 16),
       onTap: () {},
     );
   }

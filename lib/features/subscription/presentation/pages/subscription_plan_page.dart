@@ -56,7 +56,9 @@ class _SubscriptionPlanPageState extends State<SubscriptionPlanPage> {
                   children: [
                     const SizedBox(height: 8),
                     _buildSectionTitle(
-                        Icons.layers_outlined, 'PLANES DISPONIBLES'),
+                      Icons.layers_outlined,
+                      'PLANES DISPONIBLES',
+                    ),
                     const SizedBox(height: 16),
                     _buildPlanCard(0),
                     const SizedBox(height: 16),
@@ -69,7 +71,11 @@ class _SubscriptionPlanPageState extends State<SubscriptionPlanPage> {
                     const SizedBox(height: 28),
                     const Row(
                       children: [
-                        Icon(Icons.sensors, size: 20, color: AppColors.darkText),
+                        Icon(
+                          Icons.sensors,
+                          size: 20,
+                          color: AppColors.darkText,
+                        ),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -115,7 +121,9 @@ class _SubscriptionPlanPageState extends State<SubscriptionPlanPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border(
-          bottom: BorderSide(color: AppColors.borderLight.withValues(alpha: 0.5)),
+          bottom: BorderSide(
+            color: AppColors.borderLight.withValues(alpha: 0.5),
+          ),
         ),
       ),
       child: Column(
@@ -225,7 +233,10 @@ class _SubscriptionPlanPageState extends State<SubscriptionPlanPage> {
                     height: 26,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.borderLight, width: 2),
+                      border: Border.all(
+                        color: AppColors.borderLight,
+                        width: 2,
+                      ),
                     ),
                   ),
               ],

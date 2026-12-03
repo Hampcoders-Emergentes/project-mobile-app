@@ -53,7 +53,11 @@ class ServiceCategoryCard extends StatelessWidget {
                 color: isDarkIcon ? AppColors.brandLogoBg : AppColors.lightGray,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, size: 18, color: isDarkIcon ? Colors.white : AppColors.idText),
+              child: Icon(
+                icon,
+                size: 18,
+                color: isDarkIcon ? Colors.white : AppColors.idText,
+              ),
             ),
             Expanded(
               child: Column(
@@ -88,7 +92,9 @@ class ServiceCategoryCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isSelected ? AppColors.darkNavy : AppColors.borderLight,
+                    color: isSelected
+                        ? AppColors.darkNavy
+                        : AppColors.borderLight,
                     width: 2,
                   ),
                 ),

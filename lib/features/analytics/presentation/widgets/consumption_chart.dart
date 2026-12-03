@@ -16,7 +16,11 @@ class ConsumptionChart extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.lightGray),
         boxShadow: const [
-          BoxShadow(color: Color(0x0D000000), blurRadius: 1, offset: Offset(0, 1)),
+          BoxShadow(
+            color: Color(0x0D000000),
+            blurRadius: 1,
+            offset: Offset(0, 1),
+          ),
         ],
       ),
       child: Column(
@@ -55,9 +59,7 @@ class ConsumptionChart extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: CustomPaint(
-                      painter: _LineChartPainter(),
-                    ),
+                    child: CustomPaint(painter: _LineChartPainter()),
                   ),
                 ],
               ),
@@ -67,10 +69,15 @@ class ConsumptionChart extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: _days
-                .map((d) => Text(
-                      d,
-                      style: const TextStyle(fontSize: 11, color: AppColors.grayText),
-                    ))
+                .map(
+                  (d) => Text(
+                    d,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.grayText,
+                    ),
+                  ),
+                )
                 .toList(),
           ),
         ],
@@ -141,11 +148,7 @@ class _LineChartPainter extends CustomPainter {
     for (int i = 0; i < values.length; i++) {
       final x = dx * i;
       final y = size.height * (1 - values[i]);
-      canvas.drawCircle(
-        Offset(x, y),
-        4,
-        Paint()..color = Colors.white,
-      );
+      canvas.drawCircle(Offset(x, y), 4, Paint()..color = Colors.white);
       canvas.drawCircle(
         Offset(x, y),
         3,

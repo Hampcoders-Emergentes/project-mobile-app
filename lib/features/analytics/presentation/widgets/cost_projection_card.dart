@@ -47,7 +47,11 @@ class CostProjectionCard extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              const Icon(Icons.arrow_upward, size: 9.33, color: AppColors.green),
+              const Icon(
+                Icons.arrow_upward,
+                size: 9.33,
+                color: AppColors.green,
+              ),
               const SizedBox(width: 4),
               const Text(
                 '12% vs mes anterior',

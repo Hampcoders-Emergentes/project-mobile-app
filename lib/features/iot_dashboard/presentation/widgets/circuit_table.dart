@@ -58,9 +58,7 @@ class CircuitTable extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 17),
             decoration: const BoxDecoration(
               color: Color(0xFFF7F9FB),
-              border: Border(
-                bottom: BorderSide(color: AppColors.borderLight),
-              ),
+              border: Border(bottom: BorderSide(color: AppColors.borderLight)),
             ),
             child: const Text(
               'DETALLE POR CIRCUITO',
@@ -95,11 +93,13 @@ class CircuitTable extends StatelessWidget {
                   Expanded(flex: 3, child: _HeaderCell('CIRCUITO')),
                   Expanded(flex: 2, child: _HeaderCell('ESTADO')),
                   Expanded(
-                      flex: 2,
-                      child: _HeaderCell('PICO\n(A)', alignRight: true)),
+                    flex: 2,
+                    child: _HeaderCell('PICO\n(A)', alignRight: true),
+                  ),
                   Expanded(
-                      flex: 2,
-                      child: _HeaderCell('PICO\n(V)', alignRight: true)),
+                    flex: 2,
+                    child: _HeaderCell('PICO\n(V)', alignRight: true),
+                  ),
                 ],
               ),
             ),
@@ -109,10 +109,7 @@ class CircuitTable extends StatelessWidget {
                   height: 1,
                   color: AppColors.borderLight.withAlpha(77),
                 ),
-              _CircuitRow(
-                circuit: circuits[i],
-                status: _statusOf(circuits[i]),
-              ),
+              _CircuitRow(circuit: circuits[i], status: _statusOf(circuits[i])),
             ],
           ],
         ],
@@ -152,16 +149,16 @@ class _CircuitRow extends StatelessWidget {
   const _CircuitRow({required this.circuit, required this.status});
 
   Color get _statusColor => switch (status) {
-        _CircuitStatus.live => _liveGreen,
-        _CircuitStatus.fault => AppColors.errorRed,
-        _CircuitStatus.offline => _offGray,
-      };
+    _CircuitStatus.live => _liveGreen,
+    _CircuitStatus.fault => AppColors.errorRed,
+    _CircuitStatus.offline => _offGray,
+  };
 
   String get _statusLabel => switch (status) {
-        _CircuitStatus.live => 'En vivo',
-        _CircuitStatus.fault => 'Falla',
-        _CircuitStatus.offline => 'Sin señal',
-      };
+    _CircuitStatus.live => 'En vivo',
+    _CircuitStatus.fault => 'Falla',
+    _CircuitStatus.offline => 'Sin señal',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -169,10 +166,10 @@ class _CircuitRow extends StatelessWidget {
     final valueColor = isFault
         ? AppColors.errorRed
         : (status == _CircuitStatus.offline ? _offGray : Colors.black);
-    final current =
-        isFault ? '--' : IotFormat.number(circuit.peakCurrent);
-    final voltage =
-        isFault ? '--' : IotFormat.number(circuit.peakVoltage, decimals: 0);
+    final current = isFault ? '--' : IotFormat.number(circuit.peakCurrent);
+    final voltage = isFault
+        ? '--'
+        : IotFormat.number(circuit.peakVoltage, decimals: 0);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(

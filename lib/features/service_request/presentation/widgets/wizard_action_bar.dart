@@ -33,7 +33,10 @@ class WizardActionBar extends StatelessWidget {
           GestureDetector(
             onTap: onBack,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15.5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 15.5,
+              ),
               child: const Text(
                 'Atrás',
                 style: TextStyle(
@@ -53,7 +56,11 @@ class WizardActionBar extends StatelessWidget {
                 color: AppColors.darkNavy,
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: const [
-                  BoxShadow(color: Color(0x0D000000), blurRadius: 1, offset: Offset(0, 1)),
+                  BoxShadow(
+                    color: Color(0x0D000000),
+                    blurRadius: 1,
+                    offset: Offset(0, 1),
+                  ),
                 ],
               ),
               child: const Row(

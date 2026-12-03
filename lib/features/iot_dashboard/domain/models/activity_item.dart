@@ -24,8 +24,9 @@ class ActivityItem extends Equatable {
   });
 
   factory ActivityItem.fromAlert(AlertLogEntry entry) {
-    final circuit =
-        entry.circuitId.isNotEmpty ? ' en circuito ${entry.circuitId}' : '';
+    final circuit = entry.circuitId.isNotEmpty
+        ? ' en circuito ${entry.circuitId}'
+        : '';
     return ActivityItem(
       id: 'alert-${entry.entryId}',
       type: ActivityType.alert,
@@ -50,8 +51,18 @@ class ActivityItem extends Equatable {
       return 'Resumen de consumo eléctrico';
     }
     const months = [
-      'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-      'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+      'enero',
+      'febrero',
+      'marzo',
+      'abril',
+      'mayo',
+      'junio',
+      'julio',
+      'agosto',
+      'septiembre',
+      'octubre',
+      'noviembre',
+      'diciembre',
     ];
     final start = report.periodStart!;
     return 'Resumen de ${months[start.month - 1]} ${start.year}';

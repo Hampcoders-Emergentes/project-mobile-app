@@ -19,7 +19,7 @@ class TimeSeriesPoint extends Equatable {
     return TimeSeriesPoint(
       timestamp:
           DateTime.tryParse(json['timestamp'] as String? ?? '')?.toUtc() ??
-              DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
       kilowattHours: (json['kilowattHours'] as num?)?.toDouble() ?? 0,
       granularity: json['granularity'] as String? ?? '',
     );
@@ -47,12 +47,12 @@ class CircuitSummary extends Equatable {
   factory CircuitSummary.fromJson(Map<String, dynamic> json) {
     return CircuitSummary(
       circuitId: json['circuitId'] as String? ?? '',
-      totalKilowattHours:
-          (json['totalKilowattHours'] as num?)?.toDouble() ?? 0,
+      totalKilowattHours: (json['totalKilowattHours'] as num?)?.toDouble() ?? 0,
       peakVoltage: (json['peakVoltage'] as num?)?.toDouble() ?? 0,
       peakCurrent: (json['peakCurrent'] as num?)?.toDouble() ?? 0,
-      lastReadingAt:
-          DateTime.tryParse(json['lastReadingAt'] as String? ?? '')?.toUtc(),
+      lastReadingAt: DateTime.tryParse(
+        json['lastReadingAt'] as String? ?? '',
+      )?.toUtc(),
     );
   }
 
@@ -61,8 +61,13 @@ class CircuitSummary extends Equatable {
       now.toUtc().difference(lastReadingAt!) <= kOnlineThreshold;
 
   @override
-  List<Object?> get props =>
-      [circuitId, totalKilowattHours, peakVoltage, peakCurrent, lastReadingAt];
+  List<Object?> get props => [
+    circuitId,
+    totalKilowattHours,
+    peakVoltage,
+    peakCurrent,
+    lastReadingAt,
+  ];
 }
 
 class ConsumptionDashboard extends Equatable {
@@ -93,11 +98,12 @@ class ConsumptionDashboard extends Equatable {
   });
 
   factory ConsumptionDashboard.fromJson(Map<String, dynamic> json) {
-    final series = (json['timeSeries'] as List<dynamic>? ?? [])
-        .whereType<Map<String, dynamic>>()
-        .map(TimeSeriesPoint.fromJson)
-        .toList()
-      ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    final series =
+        (json['timeSeries'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(TimeSeriesPoint.fromJson)
+            .toList()
+          ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
     return ConsumptionDashboard(
       dashboardId: json['dashboardId'] as String? ?? '',
       ownerId: json['ownerId'] as String? ?? '',
@@ -111,8 +117,9 @@ class ConsumptionDashboard extends Equatable {
       costProjectionAmount:
           (json['costProjectionAmount'] as num?)?.toDouble() ?? 0,
       costProjectionCurrency: json['costProjectionCurrency'] as String? ?? '',
-      lastUpdatedAt:
-          DateTime.tryParse(json['lastUpdatedAt'] as String? ?? '')?.toUtc(),
+      lastUpdatedAt: DateTime.tryParse(
+        json['lastUpdatedAt'] as String? ?? '',
+      )?.toUtc(),
       timeSeries: series,
       circuitSummaries: (json['circuitSummaries'] as List<dynamic>? ?? [])
           .whereType<Map<String, dynamic>>()
@@ -162,8 +169,8 @@ class ConsumptionDashboard extends Equatable {
   double get maxPeakVoltage => circuitSummaries.isEmpty
       ? 0
       : circuitSummaries
-          .map((c) => c.peakVoltage)
-          .reduce((a, b) => a > b ? a : b);
+            .map((c) => c.peakVoltage)
+            .reduce((a, b) => a > b ? a : b);
 
   /// Potencia media estimada (kW) del último intervalo de la serie.
   /// El backend entrega energía (kWh) por intervalo, no potencia instantánea.
@@ -171,24 +178,23 @@ class ConsumptionDashboard extends Equatable {
     if (timeSeries.length < 2) return null;
     final last = timeSeries.last;
     final prev = timeSeries[timeSeries.length - 2];
-    final hours =
-        last.timestamp.difference(prev.timestamp).inSeconds / 3600.0;
+    final hours = last.timestamp.difference(prev.timestamp).inSeconds / 3600.0;
     if (hours <= 0) return null;
     return last.kilowattHours / hours;
   }
 
   @override
   List<Object?> get props => [
-        dashboardId,
-        ownerId,
-        propertyId,
-        deviceIds,
-        planTier,
-        totalConsumptionKWh,
-        costProjectionAmount,
-        costProjectionCurrency,
-        lastUpdatedAt,
-        timeSeries,
-        circuitSummaries,
-      ];
+    dashboardId,
+    ownerId,
+    propertyId,
+    deviceIds,
+    planTier,
+    totalConsumptionKWh,
+    costProjectionAmount,
+    costProjectionCurrency,
+    lastUpdatedAt,
+    timeSeries,
+    circuitSummaries,
+  ];
 }

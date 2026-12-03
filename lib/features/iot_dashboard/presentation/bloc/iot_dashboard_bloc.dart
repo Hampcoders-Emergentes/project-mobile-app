@@ -14,8 +14,8 @@ class IotDashboardBloc extends Bloc<IotDashboardEvent, IotDashboardState> {
   Timer? _pollTimer;
 
   IotDashboardBloc({required IotDashboardRepository repository})
-      : _repository = repository,
-        super(IotDashboardInitial()) {
+    : _repository = repository,
+      super(IotDashboardInitial()) {
     on<FetchIotDashboard>(_onFetch);
     on<RefreshIotDashboard>(_onRefresh);
     on<AcknowledgeAlert>(_onAcknowledgeAlert);
@@ -34,9 +34,11 @@ class IotDashboardBloc extends Bloc<IotDashboardEvent, IotDashboardState> {
       final data = await _repository.getDashboard();
       emit(IotDashboardLoaded(data: data));
     } catch (e) {
-      emit(const IotDashboardError(
-        message: 'No se pudo cargar el panel. Verifica tu conexión.',
-      ));
+      emit(
+        const IotDashboardError(
+          message: 'No se pudo cargar el panel. Verifica tu conexión.',
+        ),
+      );
     }
   }
 
@@ -51,9 +53,11 @@ class IotDashboardBloc extends Bloc<IotDashboardEvent, IotDashboardState> {
     } catch (_) {
       // Refresco silencioso: se conserva lo último conocido.
       if (previous is! IotDashboardLoaded) {
-        emit(const IotDashboardError(
-          message: 'No se pudo cargar el panel. Verifica tu conexión.',
-        ));
+        emit(
+          const IotDashboardError(
+            message: 'No se pudo cargar el panel. Verifica tu conexión.',
+          ),
+        );
       }
     }
   }

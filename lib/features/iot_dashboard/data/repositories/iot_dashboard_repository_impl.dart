@@ -97,8 +97,9 @@ class IotDashboardRepositoryImpl implements IotDashboardRepository {
 
   Future<List<ConsumptionReport>?> _tryGetReports(String ownerId) async {
     try {
-      final response =
-          await _client.get(ApiEndpoints.consumptionReports(ownerId));
+      final response = await _client.get(
+        ApiEndpoints.consumptionReports(ownerId),
+      );
       final data = response.data;
       if (data is List) {
         return data

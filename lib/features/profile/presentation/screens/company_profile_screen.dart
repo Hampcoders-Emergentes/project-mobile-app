@@ -43,20 +43,20 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
   void _onSubmit() {
     if (!_formKey.currentState!.validate()) return;
 
-      context.read<ProfileBloc>().add(
-            CompleteCompanyProfile(
-              companyName: _companyNameController.text.trim(),
-              taxId: _taxIdController.text.trim(),
-              phoneNumber: '+51${_phoneController.text.trim()}',
-              email: widget.email,
-              billingStreet: _streetController.text.trim(),
-              billingNumber: _streetNumberController.text.trim(),
-              billingDistrict: _districtController.text.trim(),
-              billingCity: _cityController.text.trim(),
-              billingCountry: _selectedCountry,
-              billingPostalCode: _postalCodeController.text.trim(),
-            ),
-          );
+    context.read<ProfileBloc>().add(
+      CompleteCompanyProfile(
+        companyName: _companyNameController.text.trim(),
+        taxId: _taxIdController.text.trim(),
+        phoneNumber: '+51${_phoneController.text.trim()}',
+        email: widget.email,
+        billingStreet: _streetController.text.trim(),
+        billingNumber: _streetNumberController.text.trim(),
+        billingDistrict: _districtController.text.trim(),
+        billingCity: _cityController.text.trim(),
+        billingCountry: _selectedCountry,
+        billingPostalCode: _postalCodeController.text.trim(),
+      ),
+    );
   }
 
   @override
@@ -111,9 +111,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     return Container(
       height: 64,
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: AppColors.borderLight),
-        ),
+        border: Border(bottom: BorderSide(color: AppColors.borderLight)),
       ),
       child: Row(
         children: [
@@ -134,7 +132,10 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
           const Spacer(),
           IconButton(
             onPressed: () {},
-            icon: const Icon(Icons.notifications_outlined, color: AppColors.darkNavy),
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: AppColors.darkNavy,
+            ),
           ),
           Container(
             width: 32,
@@ -168,10 +169,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
             left: 0,
             right: 0,
             top: 12,
-            child: Container(
-              height: 2,
-              color: const Color(0xFFE2E8F0),
-            ),
+            child: Container(height: 2, color: const Color(0xFFE2E8F0)),
           ),
           Positioned(
             left: 0,
@@ -206,10 +204,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
           Container(
             width: 24,
             height: 24,
-            decoration: BoxDecoration(
-              color: circleBg,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: circleBg, shape: BoxShape.circle),
             alignment: Alignment.center,
             child: Text(
               number,
@@ -323,9 +318,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(25, 33, 25, 17),
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: AppColors.borderLight),
-        ),
+        border: Border(bottom: BorderSide(color: AppColors.borderLight)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -346,10 +339,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                 const SizedBox(height: 4),
                 const Text(
                   'Complete la información legal y operativa de su organización.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColors.grayText,
-                  ),
+                  style: TextStyle(fontSize: 14, color: AppColors.grayText),
                 ),
               ],
             ),
@@ -409,10 +399,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
           padding: const EdgeInsets.only(left: 4),
           child: Text(
             label,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.grayText,
-            ),
+            style: const TextStyle(fontSize: 14, color: AppColors.grayText),
           ),
         ),
         const SizedBox(height: 8),
@@ -425,7 +412,10 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
             hintText: hint,
             hintStyle: const TextStyle(color: Color(0xFF6B7280)),
             counterText: '',
-            contentPadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 17,
+              vertical: 15,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(color: AppColors.borderLight),
@@ -473,14 +463,17 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
               padding: const EdgeInsets.only(left: 16, right: 8),
               child: Text(
                 '+51',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: AppColors.grayText,
-                ),
+                style: TextStyle(fontSize: 16, color: AppColors.grayText),
               ),
             ),
-            prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: 0,
+              minHeight: 0,
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 17,
+              vertical: 15,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(color: AppColors.borderLight),
@@ -526,14 +519,15 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.email_outlined, size: 16, color: AppColors.grayText),
+              const Icon(
+                Icons.email_outlined,
+                size: 16,
+                color: AppColors.grayText,
+              ),
               const SizedBox(width: 8),
               Text(
                 widget.email,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Color(0xFF76777D),
-                ),
+                style: const TextStyle(fontSize: 16, color: Color(0xFF76777D)),
               ),
             ],
           ),
@@ -546,19 +540,17 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     return Container(
       padding: const EdgeInsets.only(left: 16),
       decoration: const BoxDecoration(
-        border: Border(
-          left: BorderSide(color: AppColors.darkNavy, width: 4),
-        ),
+        border: Border(left: BorderSide(color: AppColors.darkNavy, width: 4)),
       ),
       child: Text(
         title,
-            style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.darkNavy,
-                  height: 1.25,
-                  letterSpacing: -0.32,
-                ),
+        style: const TextStyle(
+          fontSize: 32,
+          fontWeight: FontWeight.w600,
+          color: AppColors.darkNavy,
+          height: 1.25,
+          letterSpacing: -0.32,
+        ),
       ),
     );
   }
@@ -586,11 +578,11 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
             child: DropdownButton<String>(
               value: _selectedCountry,
               isExpanded: true,
-              icon: const Icon(Icons.arrow_drop_down, color: AppColors.grayText),
-              style: const TextStyle(
-                fontSize: 16,
-                color: AppColors.darkNavy,
+              icon: const Icon(
+                Icons.arrow_drop_down,
+                color: AppColors.grayText,
               ),
+              style: const TextStyle(fontSize: 16, color: AppColors.darkNavy),
               items: const [
                 DropdownMenuItem(value: 'Perú', child: Text('Perú')),
                 DropdownMenuItem(value: 'Colombia', child: Text('Colombia')),
@@ -614,9 +606,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     return Container(
       padding: const EdgeInsets.only(top: 32),
       decoration: const BoxDecoration(
-        border: Border(
-          top: BorderSide(color: AppColors.borderLight),
-        ),
+        border: Border(top: BorderSide(color: AppColors.borderLight)),
       ),
       child: Column(
         children: [
@@ -735,10 +725,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.grayText,
-                ),
+                style: const TextStyle(fontSize: 12, color: AppColors.grayText),
               ),
             ],
           ),

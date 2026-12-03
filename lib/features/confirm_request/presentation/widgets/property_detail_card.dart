@@ -27,8 +27,11 @@ class PropertyDetailCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.business_outlined,
-                    size: 18, color: AppColors.darkNavy),
+                Icon(
+                  Icons.business_outlined,
+                  size: 18,
+                  color: AppColors.darkNavy,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Detalles de la Propiedad',
@@ -44,8 +47,9 @@ class PropertyDetailCard extends StatelessWidget {
             _DetailRow(label: 'Sede', value: 'Sede San Isidro'),
             const SizedBox(height: 24),
             _DetailRow(
-                label: 'Tipo de Servicio',
-                value: 'Mantenimiento Correctivo IoT'),
+              label: 'Tipo de Servicio',
+              value: 'Mantenimiento Correctivo IoT',
+            ),
             const SizedBox(height: 24),
             _buildIoTDeviceCard(),
           ],
@@ -78,8 +82,7 @@ class PropertyDetailCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.memory,
-                        size: 18, color: Colors.white),
+                    const Icon(Icons.memory, size: 18, color: Colors.white),
                     const SizedBox(width: 8),
                     const Text(
                       'Dispositivo IoT\nDetectado',
@@ -93,8 +96,12 @@ class PropertyDetailCard extends StatelessWidget {
                   ],
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.only(left: 9, right: 22.61, top: 5, bottom: 5),
+                  padding: const EdgeInsets.only(
+                    left: 9,
+                    right: 22.61,
+                    top: 5,
+                    bottom: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.yellowBg,
                     borderRadius: BorderRadius.circular(9999),
@@ -172,10 +179,7 @@ class _DetailRow extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 16,
-            color: AppColors.darkText,
-          ),
+          style: const TextStyle(fontSize: 16, color: AppColors.darkText),
         ),
       ],
     );

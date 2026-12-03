@@ -32,32 +32,32 @@ class CompleteCompanyProfileRequest extends Equatable {
   });
 
   Map<String, dynamic> toJson() => {
-        'companyName': companyName,
-        'taxId': taxId,
-        'phoneNumber': phoneNumber,
-        'email': email,
-        'billingStreet': billingStreet,
-        'billingNumber': billingNumber,
-        'billingDistrict': billingDistrict,
-        'billingCity': billingCity,
-        'billingCountry': billingCountry,
-        'billingPostalCode': billingPostalCode,
-        'industry': industry,
-        'companySize': companySize,
-        'website': website,
-      };
+    'companyName': companyName,
+    'taxId': taxId,
+    'phoneNumber': phoneNumber,
+    'email': email,
+    'billingStreet': billingStreet,
+    'billingNumber': billingNumber,
+    'billingDistrict': billingDistrict,
+    'billingCity': billingCity,
+    'billingCountry': billingCountry,
+    'billingPostalCode': billingPostalCode,
+    'industry': industry,
+    'companySize': companySize,
+    'website': website,
+  };
 
   @override
   List<Object> get props => [
-        companyName,
-        taxId,
-        phoneNumber,
-        email,
-        billingStreet,
-        billingNumber,
-        billingDistrict,
-        billingCity,
-        billingCountry,
-        billingPostalCode,
-      ];
+    companyName,
+    taxId,
+    phoneNumber,
+    email,
+    billingStreet,
+    billingNumber,
+    billingDistrict,
+    billingCity,
+    billingCountry,
+    billingPostalCode,
+  ];
 }

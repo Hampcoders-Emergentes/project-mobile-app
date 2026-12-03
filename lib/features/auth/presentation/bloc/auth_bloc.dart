@@ -9,8 +9,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository _authRepository;
 
   AuthBloc({AuthRepository? authRepository})
-      : _authRepository = authRepository ?? AuthRepositoryImpl(),
-        super(AuthInitial()) {
+    : _authRepository = authRepository ?? AuthRepositoryImpl(),
+      super(AuthInitial()) {
     on<LoginSubmitted>(_onLoginSubmitted);
     on<RegisterSubmitted>(_onRegisterSubmitted);
     on<AuthLogoutRequested>(_onLogoutRequested);
@@ -23,10 +23,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
     try {
-      final user = await _authRepository.signIn(
-        event.email,
-        event.password,
-      );
+      final user = await _authRepository.signIn(event.email, event.password);
       emit(AuthSuccess(user: user));
     } on DioException catch (e) {
       final message = _extractErrorMessage(e);

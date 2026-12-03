@@ -14,7 +14,11 @@ class AnomalyHistory extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.lightGray),
         boxShadow: const [
-          BoxShadow(color: Color(0x0D000000), blurRadius: 1, offset: Offset(0, 1)),
+          BoxShadow(
+            color: Color(0x0D000000),
+            blurRadius: 1,
+            offset: Offset(0, 1),
+          ),
         ],
       ),
       child: Column(
@@ -78,10 +82,7 @@ class _AnomalyItem extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
-              color: iconBg,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
             child: Icon(icon, size: 20, color: iconColor),
           ),
           const SizedBox(width: 16),
@@ -101,7 +102,10 @@ class _AnomalyItem extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 11, color: AppColors.grayText),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.grayText,
+                  ),
                 ),
               ],
             ),

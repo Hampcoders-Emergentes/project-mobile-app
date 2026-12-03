@@ -29,10 +29,7 @@ class CompanyAnalyticsPage extends StatelessWidget {
                 const SizedBox(height: 4),
                 const Text(
                   'Monitoreo IoT por circuito con datos en tiempo real.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColors.grayText,
-                  ),
+                  style: TextStyle(fontSize: 14, color: AppColors.grayText),
                 ),
                 const SizedBox(height: 20),
                 _buildPeriodSelector(),
@@ -154,18 +151,12 @@ class CompanyAnalyticsPage extends StatelessWidget {
         ),
         Text(
           unit,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.grayText,
-          ),
+          style: const TextStyle(fontSize: 12, color: AppColors.grayText),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 11,
-            color: AppColors.grayText,
-          ),
+          style: const TextStyle(fontSize: 11, color: AppColors.grayText),
         ),
       ],
     );
@@ -220,7 +211,12 @@ class CompanyAnalyticsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildCircuitRow(String name, int kwh, double voltage, double current) {
+  Widget _buildCircuitRow(
+    String name,
+    int kwh,
+    double voltage,
+    double current,
+  ) {
     final maxKwh = 6000.0;
     final ratio = kwh / maxKwh;
 
@@ -254,7 +250,9 @@ class CompanyAnalyticsPage extends StatelessWidget {
           child: LinearProgressIndicator(
             value: ratio.clamp(0.0, 1.0),
             backgroundColor: AppColors.lightGray,
-            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
+            valueColor: const AlwaysStoppedAnimation<Color>(
+              AppColors.primaryBlue,
+            ),
             minHeight: 8,
           ),
         ),
@@ -284,10 +282,7 @@ class CompanyAnalyticsPage extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF2E3A59),
-            Color(0xFF182442),
-          ],
+          colors: [Color(0xFF2E3A59), Color(0xFF182442)],
         ),
         borderRadius: BorderRadius.circular(12),
         boxShadow: const [
@@ -326,15 +321,15 @@ class CompanyAnalyticsPage extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: 6),
                 child: Text(
                   '/mes',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Color(0xAAFFFFFF),
-                  ),
+                  style: TextStyle(fontSize: 14, color: Color(0xAAFFFFFF)),
                 ),
               ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0x1AFFFFFF),
                   borderRadius: BorderRadius.circular(9999),
@@ -360,10 +355,7 @@ class CompanyAnalyticsPage extends StatelessWidget {
           const SizedBox(height: 8),
           const Text(
             'Basado en el consumo actual en tiempo real',
-            style: TextStyle(
-              fontSize: 12,
-              color: Color(0xAAFFFFFF),
-            ),
+            style: TextStyle(fontSize: 12, color: Color(0xAAFFFFFF)),
           ),
         ],
       ),
@@ -416,13 +408,23 @@ class CompanyAnalyticsPage extends StatelessWidget {
           const SizedBox(height: 8),
           _buildAlertRow('Sobrecarga Sostenida', 'Circuito 1', 'MEDIUM', true),
           const Divider(height: 20, color: AppColors.lightGray),
-          _buildAlertRow('Dispositivo Desconectado', 'Sucursal Surco', 'HIGH', false),
+          _buildAlertRow(
+            'Dispositivo Desconectado',
+            'Sucursal Surco',
+            'HIGH',
+            false,
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildAlertRow(String type, String location, String severity, bool isActive) {
+  Widget _buildAlertRow(
+    String type,
+    String location,
+    String severity,
+    bool isActive,
+  ) {
     Color severityColor;
     switch (severity) {
       case 'HIGH':
@@ -464,10 +466,7 @@ class CompanyAnalyticsPage extends StatelessWidget {
               ),
               Text(
                 location,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.grayText,
-                ),
+                style: const TextStyle(fontSize: 11, color: AppColors.grayText),
               ),
             ],
           ),
@@ -504,7 +503,20 @@ class _ChartLinePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
 
-    final points = [0.3, 0.5, 0.4, 0.7, 0.6, 0.8, 0.75, 0.9, 0.7, 0.85, 0.8, 0.95];
+    final points = [
+      0.3,
+      0.5,
+      0.4,
+      0.7,
+      0.6,
+      0.8,
+      0.75,
+      0.9,
+      0.7,
+      0.85,
+      0.8,
+      0.95,
+    ];
     final path = Path();
     final stepX = size.width / (points.length - 1);
 

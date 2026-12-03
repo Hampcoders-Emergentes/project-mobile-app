@@ -36,15 +36,15 @@ class CompleteCompanyProfile extends ProfileEvent {
 
   @override
   List<Object> get props => [
-        companyName,
-        taxId,
-        phoneNumber,
-        email,
-        billingStreet,
-        billingNumber,
-        billingDistrict,
-        billingCity,
-        billingCountry,
-        billingPostalCode,
-      ];
+    companyName,
+    taxId,
+    phoneNumber,
+    email,
+    billingStreet,
+    billingNumber,
+    billingDistrict,
+    billingCity,
+    billingCountry,
+    billingPostalCode,
+  ];
 }

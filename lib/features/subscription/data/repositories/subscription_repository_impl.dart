@@ -19,7 +19,10 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   }
 
   @override
-  Future<List<PaymentEntry>> fetchPaymentHistory({int page = 1, int pageSize = 20}) async {
+  Future<List<PaymentEntry>> fetchPaymentHistory({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
     try {
       final response = await _client.get(
         ApiEndpoints.myPaymentHistory,
@@ -64,10 +67,7 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
     try {
       await _client.post(
         ApiEndpoints.cancelSubscription,
-        data: {
-          'reason': reason,
-          'feedback': ?feedback,
-        },
+        data: {'reason': reason, 'feedback': ?feedback},
       );
       return true;
     } catch (_) {

@@ -51,10 +51,7 @@ class _ConfirmRequestView extends StatelessWidget {
                     const Text(
                       'Revise los detalles de la incidencia reportada\n'
                       'antes de confirmar la visita técnica.',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: AppColors.grayText,
-                      ),
+                      style: TextStyle(fontSize: 16, color: AppColors.grayText),
                     ),
                     const SizedBox(height: 24),
                     const PropertyDetailCard(),
@@ -112,8 +109,8 @@ class _ConfirmRequestView extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => Navigator.of(context)
-                  .popUntil((route) => route.isFirst),
+              onPressed: () =>
+                  Navigator.of(context).popUntil((route) => route.isFirst),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.darkNavy,
                 foregroundColor: Colors.white,
@@ -187,8 +184,11 @@ class _ConfirmRequestView extends StatelessWidget {
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.warning_amber_rounded,
-                    size: 18, color: Colors.white),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 18,
+                  color: Colors.white,
+                ),
                 SizedBox(width: 32.2),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

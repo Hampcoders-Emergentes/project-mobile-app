@@ -104,10 +104,7 @@ class _HomeBody extends StatelessWidget {
               onTap: () => _openAnalytics(context),
             ),
             const SizedBox(height: 16),
-            MetricTilesRow(
-              consumption: data.consumption,
-              now: data.fetchedAt,
-            ),
+            MetricTilesRow(consumption: data.consumption, now: data.fetchedAt),
             const SizedBox(height: 28),
             const Text(
               'Actividad Reciente',
@@ -151,8 +148,11 @@ class _HomeBody extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.warning_rounded,
-                      size: 24, color: AppColors.errorRed),
+                  const Icon(
+                    Icons.warning_rounded,
+                    size: 24,
+                    color: AppColors.errorRed,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -239,10 +239,7 @@ class _DetailRow extends StatelessWidget {
             width: 90,
             child: Text(
               label,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.grayText,
-              ),
+              style: const TextStyle(fontSize: 14, color: AppColors.grayText),
             ),
           ),
           Expanded(
@@ -279,16 +276,13 @@ class _ErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.grayText,
-              ),
+              style: const TextStyle(fontSize: 14, color: AppColors.grayText),
             ),
             const SizedBox(height: 16),
             OutlinedButton(
-              onPressed: () => context
-                  .read<IotDashboardBloc>()
-                  .add(const FetchIotDashboard()),
+              onPressed: () => context.read<IotDashboardBloc>().add(
+                const FetchIotDashboard(),
+              ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.darkNavy,
                 side: const BorderSide(color: AppColors.darkNavy),

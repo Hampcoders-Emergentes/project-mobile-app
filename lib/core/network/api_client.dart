@@ -19,28 +19,32 @@ class ApiClient {
   Dio get dio => _dio;
 
   ApiClient({required String baseUrl, String? token}) {
-    _dio = Dio(BaseOptions(
-      baseUrl: baseUrl,
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 30),
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-    ));
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: baseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 30),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      ),
+    );
 
-    _dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) {
-        final t = token ?? TokenService.instance.token;
-        if (t != null) {
-          options.headers['Authorization'] = 'Bearer $t';
-        }
-        handler.next(options);
-      },
-      onError: (error, handler) {
-        handler.next(error);
-      },
-    ));
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final t = token ?? TokenService.instance.token;
+          if (t != null) {
+            options.headers['Authorization'] = 'Bearer $t';
+          }
+          handler.next(options);
+        },
+        onError: (error, handler) {
+          handler.next(error);
+        },
+      ),
+    );
 
     _dio.interceptors.add(AuthInterceptor(storage));
   }
@@ -54,6 +58,5 @@ class ApiClient {
   Future<Response> put(String path, {dynamic data}) =>
       _dio.put(path, data: data);
 
-  Future<Response> delete(String path) =>
-      _dio.delete(path);
+  Future<Response> delete(String path) => _dio.delete(path);
 }

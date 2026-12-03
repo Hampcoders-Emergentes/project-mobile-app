@@ -13,8 +13,9 @@ class IotFormat {
       buffer.write(digits[i]);
     }
     final sign = value < 0 ? '-' : '';
-    final decimalPart =
-        parts.length > 1 && int.parse(parts[1]) != 0 ? '.${parts[1]}' : '';
+    final decimalPart = parts.length > 1 && int.parse(parts[1]) != 0
+        ? '.${parts[1]}'
+        : '';
     return '$sign$buffer$decimalPart';
   }
 

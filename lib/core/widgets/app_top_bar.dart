@@ -50,8 +50,11 @@ class AppTopBar extends StatelessWidget {
               color: AppColors.lightGray,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.notifications_none,
-                size: 16, color: AppColors.darkNavy),
+            child: const Icon(
+              Icons.notifications_none,
+              size: 16,
+              color: AppColors.darkNavy,
+            ),
           ),
           const SizedBox(width: 16),
           Container(
@@ -62,7 +65,11 @@ class AppTopBar extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.borderLight),
             ),
-            child: const Icon(Icons.person, size: 20, color: AppColors.darkNavy),
+            child: const Icon(
+              Icons.person,
+              size: 20,
+              color: AppColors.darkNavy,
+            ),
           ),
         ],
       ),

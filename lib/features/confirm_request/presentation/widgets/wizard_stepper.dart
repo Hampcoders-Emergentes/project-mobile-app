@@ -18,18 +18,12 @@ class WizardStepper extends StatelessWidget {
           Positioned(
             left: 0,
             right: 0,
-            child: Container(
-              height: 4,
-              color: AppColors.profileBg,
-            ),
+            child: Container(height: 4, color: AppColors.profileBg),
           ),
           Positioned(
             left: 0,
             right: MediaQuery.of(context).size.width * 0.25,
-            child: Container(
-              height: 4,
-              color: AppColors.darkNavy,
-            ),
+            child: Container(height: 4, color: AppColors.darkNavy),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -61,8 +55,11 @@ class WizardStepper extends StatelessWidget {
                     ),
                     child: Center(
                       child: isCompleted
-                          ? const Icon(Icons.check,
-                              size: 14, color: Colors.white)
+                          ? const Icon(
+                              Icons.check,
+                              size: 14,
+                              color: Colors.white,
+                            )
                           : Text(
                               '${index + 1}',
                               style: TextStyle(

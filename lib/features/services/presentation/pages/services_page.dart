@@ -9,16 +9,16 @@ class ServicesPage extends StatelessWidget {
   const ServicesPage({super.key, this.onMenuTap});
 
   void _openNewRequest(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const ServiceRequestPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const ServiceRequestPage()));
   }
 
   void _openServiceDetail(BuildContext context, String serviceId) {
     if (serviceId == 'hvac-compressor-failure') {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const ServiceTrackingPage()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const ServiceTrackingPage()));
       return;
     }
     // TODO: vista de detalle del resto de servicios (pendiente de diseño).
@@ -67,7 +67,8 @@ class ServicesPage extends StatelessWidget {
                     showPhone: true,
                   ),
                   progress: _ServiceProgress.working,
-                  onTap: () => _openServiceDetail(context, 'hvac-compressor-failure'),
+                  onTap: () =>
+                      _openServiceDetail(context, 'hvac-compressor-failure'),
                 ),
                 const SizedBox(height: 20),
                 _ActiveServiceCard(
@@ -86,7 +87,10 @@ class ServicesPage extends StatelessWidget {
                     showPhone: false,
                   ),
                   progress: _ServiceProgress.pending,
-                  onTap: () => _openServiceDetail(context, 'quarterly-meter-calibration'),
+                  onTap: () => _openServiceDetail(
+                    context,
+                    'quarterly-meter-calibration',
+                  ),
                 ),
                 const SizedBox(height: 32),
                 _buildSectionHeader(
@@ -135,11 +139,19 @@ class ServicesPage extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.borderLight),
               ),
-              child: const Icon(Icons.person, size: 20, color: AppColors.darkNavy),
+              child: const Icon(
+                Icons.person,
+                size: 20,
+                color: AppColors.darkNavy,
+              ),
             ),
           ),
           const Spacer(),
-          const Icon(Icons.notifications_none, size: 24, color: AppColors.darkText),
+          const Icon(
+            Icons.notifications_none,
+            size: 24,
+            color: AppColors.darkText,
+          ),
         ],
       ),
     );
@@ -174,7 +186,10 @@ class ServicesPage extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader({required String title, required Widget trailing}) {
+  Widget _buildSectionHeader({
+    required String title,
+    required Widget trailing,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -187,10 +202,7 @@ class ServicesPage extends StatelessWidget {
             color: AppColors.darkText,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: trailing,
-        ),
+        Padding(padding: const EdgeInsets.only(bottom: 4), child: trailing),
       ],
     );
   }
@@ -292,10 +304,7 @@ class _ActiveServiceCard extends StatelessWidget {
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            _buildBadge(),
-                            _buildStatusPill(),
-                          ],
+                          children: [_buildBadge(), _buildStatusPill()],
                         ),
                         const SizedBox(height: 14),
                         Text(
@@ -442,7 +451,11 @@ class _TechnicianTile extends StatelessWidget {
                 Row(
                   children: [
                     if (showRating) ...[
-                      const Icon(Icons.star, size: 14, color: Color(0xFFF59E0B)),
+                      const Icon(
+                        Icons.star,
+                        size: 14,
+                        color: Color(0xFFF59E0B),
+                      ),
                       const SizedBox(width: 4),
                     ],
                     Expanded(
@@ -469,8 +482,11 @@ class _TechnicianTile extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.borderLight),
               ),
-              child: const Icon(Icons.phone_outlined,
-                  size: 18, color: AppColors.darkText),
+              child: const Icon(
+                Icons.phone_outlined,
+                size: 18,
+                color: AppColors.darkText,
+              ),
             ),
           ],
         ],
@@ -506,12 +522,13 @@ class _ProgressStepper extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _label('Assigned', isActive ? _green : _grayText,
-                bold: isActive),
-            _label('In Transit', isActive ? _green : _grayText,
-                bold: isActive),
-            _label('Working', isActive ? AppColors.darkText : _grayText,
-                bold: isActive),
+            _label('Assigned', isActive ? _green : _grayText, bold: isActive),
+            _label('In Transit', isActive ? _green : _grayText, bold: isActive),
+            _label(
+              'Working',
+              isActive ? AppColors.darkText : _grayText,
+              bold: isActive,
+            ),
           ],
         ),
       ],
@@ -527,7 +544,9 @@ class _ProgressStepper extends StatelessWidget {
         child: const Icon(Icons.check, size: 14, color: Colors.white),
       );
     }
-    final ringColor = current && progress == _ServiceProgress.working ? _green : _gray;
+    final ringColor = current && progress == _ServiceProgress.working
+        ? _green
+        : _gray;
     final showDot = current;
     return Container(
       width: 24,
@@ -594,7 +613,9 @@ class _HistoryItem extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFFF2F4F6),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.borderLight.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: AppColors.borderLight.withValues(alpha: 0.5),
+              ),
             ),
             child: Icon(icon, size: 22, color: AppColors.darkText),
           ),
@@ -621,7 +642,10 @@ class _HistoryItem extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
@@ -630,8 +654,11 @@ class _HistoryItem extends StatelessWidget {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.picture_as_pdf_outlined,
-                          size: 16, color: AppColors.darkText),
+                      Icon(
+                        Icons.picture_as_pdf_outlined,
+                        size: 16,
+                        color: AppColors.darkText,
+                      ),
                       SizedBox(width: 8),
                       Text(
                         'View Report',

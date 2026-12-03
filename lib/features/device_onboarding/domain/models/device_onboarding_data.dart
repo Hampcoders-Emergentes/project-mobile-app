@@ -87,8 +87,9 @@ class DeviceOnboardingAnalysis {
       DeviceOnboardingAnalysis(
         reasoning: json['reasoning'] as String? ?? '',
         narrative: json['narrative'] as String? ?? '',
-        suggestedThresholds:
-            SuggestedThresholds.fromJson(json['suggestedThresholds'] as Map<String, dynamic>),
+        suggestedThresholds: SuggestedThresholds.fromJson(
+          json['suggestedThresholds'] as Map<String, dynamic>,
+        ),
         analysisId: json['analysisId'] as String?,
       );
 

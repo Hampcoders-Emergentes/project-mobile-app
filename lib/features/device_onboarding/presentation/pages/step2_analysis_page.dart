@@ -66,10 +66,7 @@ class _Step2AnalysisPageState extends State<Step2AnalysisPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ChatBubble(
-                    text: _typedText,
-                    isTyping: !isTypingComplete,
-                  ),
+                  ChatBubble(text: _typedText, isTyping: !isTypingComplete),
                   if (isTypingComplete && analysis.narrative.isNotEmpty)
                     const SizedBox(height: 4),
                   if (isTypingComplete) ...[
@@ -80,9 +77,11 @@ class _Step2AnalysisPageState extends State<Step2AnalysisPage> {
                       child: ElevatedButton(
                         onPressed: () {
                           context.read<OnboardingBloc>().add(
-                                AdjustThreshold('nominalVoltage',
-                                    analysis.suggestedThresholds.nominalVoltage),
-                              );
+                            AdjustThreshold(
+                              'nominalVoltage',
+                              analysis.suggestedThresholds.nominalVoltage,
+                            ),
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.darkNavy,
@@ -95,7 +94,9 @@ class _Step2AnalysisPageState extends State<Step2AnalysisPage> {
                         child: const Text(
                           'Continuar con los umbrales sugeridos',
                           style: TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w600),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -110,7 +111,8 @@ class _Step2AnalysisPageState extends State<Step2AnalysisPage> {
             child: Column(
               children: [
                 ChatBubble(
-                  text: 'Analizando la configuración de tu ${_deviceLabel(widget.request.deviceType)}...',
+                  text:
+                      'Analizando la configuración de tu ${_deviceLabel(widget.request.deviceType)}...',
                   isUser: false,
                 ),
                 const SizedBox(height: 12),
@@ -151,8 +153,11 @@ class _Step2AnalysisPageState extends State<Step2AnalysisPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.lightbulb_outline,
-              size: 18, color: AppColors.darkNavy),
+          const Icon(
+            Icons.lightbulb_outline,
+            size: 18,
+            color: AppColors.darkNavy,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -171,12 +176,18 @@ class _Step2AnalysisPageState extends State<Step2AnalysisPage> {
 
   String _deviceLabel(String type) {
     switch (type) {
-      case 'HVAC': return 'HVAC';
-      case 'WaterHeater': return 'Calentador';
-      case 'Refrigerator': return 'Refrigerador';
-      case 'SolarInverter': return 'Inversor Solar';
-      case 'EVCharger': return 'Cargador EV';
-      default: return 'Dispositivo';
+      case 'HVAC':
+        return 'HVAC';
+      case 'WaterHeater':
+        return 'Calentador';
+      case 'Refrigerator':
+        return 'Refrigerador';
+      case 'SolarInverter':
+        return 'Inversor Solar';
+      case 'EVCharger':
+        return 'Cargador EV';
+      default:
+        return 'Dispositivo';
     }
   }
 }

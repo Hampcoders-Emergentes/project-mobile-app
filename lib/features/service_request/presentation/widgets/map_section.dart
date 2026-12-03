@@ -18,19 +18,18 @@ class MapSection extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _MapGridPainter(),
-            ),
-          ),
+          Positioned.fill(child: CustomPaint(painter: _MapGridPainter())),
           Positioned(
             top: 99,
             left: 119,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.location_on,
-                    size: 28, color: AppColors.darkNavy.withValues(alpha: 0.9)),
+                Icon(
+                  Icons.location_on,
+                  size: 28,
+                  color: AppColors.darkNavy.withValues(alpha: 0.9),
+                ),
                 const SizedBox(height: 4),
                 Container(
                   width: 8,
@@ -51,8 +50,11 @@ class MapSection extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.location_on_outlined,
-                      size: 30, color: AppColors.grayText.withValues(alpha: 0.8)),
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 30,
+                    color: AppColors.grayText.withValues(alpha: 0.8),
+                  ),
                   const SizedBox(height: 4),
                   Container(
                     width: 8,
@@ -88,7 +90,11 @@ class MapSection extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Icon(Icons.my_location, size: 20.4, color: AppColors.darkNavy),
+              child: const Icon(
+                Icons.my_location,
+                size: 20.4,
+                color: AppColors.darkNavy,
+              ),
             ),
           ),
         ],

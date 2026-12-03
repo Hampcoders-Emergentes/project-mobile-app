@@ -30,7 +30,8 @@ class _NuevaSolicitudPageState extends State<NuevaSolicitudPage> {
   void initState() {
     super.initState();
     _descriptionCtrl = TextEditingController(
-      text: 'Caída de tensión detectada por sensor de monitoreo continuo en '
+      text:
+          'Caída de tensión detectada por sensor de monitoreo continuo en '
           'el sub-panel B4. Se requiere inspección física del cableado y '
           'breakers.',
     );
@@ -43,9 +44,9 @@ class _NuevaSolicitudPageState extends State<NuevaSolicitudPage> {
   }
 
   void _onContinue() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const SuccessPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const SuccessPage()));
   }
 
   @override
@@ -95,7 +96,11 @@ class _NuevaSolicitudPageState extends State<NuevaSolicitudPage> {
             onTap: () => Navigator.of(context).maybePop(),
             child: const Padding(
               padding: EdgeInsets.all(8),
-              child: Icon(Icons.arrow_back, size: 24, color: AppColors.darkText),
+              child: Icon(
+                Icons.arrow_back,
+                size: 24,
+                color: AppColors.darkText,
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -171,12 +176,17 @@ class _NuevaSolicitudPageState extends State<NuevaSolicitudPage> {
               onTap: () => setState(() => _selectedServiceType = index),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 18,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected ? const Color(0xFFF7F8FA) : Colors.white,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: isSelected ? AppColors.darkText : AppColors.borderLight,
+                    color: isSelected
+                        ? AppColors.darkText
+                        : AppColors.borderLight,
                     width: isSelected ? 2 : 1,
                   ),
                 ),
@@ -254,8 +264,10 @@ class _NuevaSolicitudPageState extends State<NuevaSolicitudPage> {
           child: DropdownButton<String>(
             value: _selectedProperty,
             isExpanded: true,
-            icon: const Icon(Icons.keyboard_arrow_down,
-                color: AppColors.darkText),
+            icon: const Icon(
+              Icons.keyboard_arrow_down,
+              color: AppColors.darkText,
+            ),
             style: const TextStyle(
               fontSize: 17,
               color: AppColors.darkText,

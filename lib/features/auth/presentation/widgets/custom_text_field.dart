@@ -23,7 +23,9 @@ class CustomTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasError = errorText != null;
     final borderColor = hasError ? AppColors.errorRed : AppColors.borderLight;
-    final focusedBorderColor = hasError ? AppColors.errorRed : AppColors.darkNavy;
+    final focusedBorderColor = hasError
+        ? AppColors.errorRed
+        : AppColors.darkNavy;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -48,9 +50,16 @@ class CustomTextField extends StatelessWidget {
             hintStyle: const TextStyle(color: Color(0xFF6B7280), fontSize: 16),
             prefixIcon: Icon(icon, size: 18, color: AppColors.grayText),
             suffixIcon: isPassword
-                ? const Icon(Icons.visibility_off_outlined, size: 18, color: AppColors.grayText)
+                ? const Icon(
+                    Icons.visibility_off_outlined,
+                    size: 18,
+                    color: AppColors.grayText,
+                  )
                 : null,
-            contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 16),
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 15,
+              horizontal: 16,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: borderColor),

@@ -11,8 +11,8 @@ class AuthRepositoryImpl implements AuthRepository {
   final ApiClient _apiClient;
 
   AuthRepositoryImpl()
-      : _remoteDataSource = AuthRemoteDataSource(),
-        _apiClient = ApiClient.instance;
+    : _remoteDataSource = AuthRemoteDataSource(),
+      _apiClient = ApiClient.instance;
 
   UserRole _mapBackendRoleToUiRole(String? backendRole) {
     if (backendRole == null) return UserRole.homeowner;

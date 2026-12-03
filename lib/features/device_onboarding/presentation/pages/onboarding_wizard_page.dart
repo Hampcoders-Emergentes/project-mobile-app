@@ -13,10 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class OnboardingWizardPage extends StatelessWidget {
   final OnboardingRepository repository;
 
-  const OnboardingWizardPage({
-    super.key,
-    required this.repository,
-  });
+  const OnboardingWizardPage({super.key, required this.repository});
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +82,6 @@ class _OnboardingWizardShell extends StatelessWidget {
       if (analysis != null) {
         return Step3ConfirmationPage(analysis: analysis);
       }
-
     }
     if (state is OnboardingCompleted) {
       return _CompletionPage(message: state.message);
@@ -197,7 +193,9 @@ class _ErrorPage extends StatelessWidget {
                     backgroundColor: AppColors.darkNavy,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 24, vertical: 12),
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),

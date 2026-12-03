@@ -25,10 +25,12 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     try {
       final analysis = await _repository.analyze(event.request);
       _lastAnalysis = analysis;
-      emit(OnboardingStep2AnalysisResult(
-        request: event.request,
-        analysis: analysis,
-      ));
+      emit(
+        OnboardingStep2AnalysisResult(
+          request: event.request,
+          analysis: analysis,
+        ),
+      );
     } catch (e) {
       emit(OnboardingError(e.toString().replaceFirst('Exception: ', '')));
     }
@@ -63,9 +65,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           : current.disconnectionThresholdMin,
     );
 
-    _lastAnalysis = _lastAnalysis!.copyWith(
-      suggestedThresholds: updated,
-    );
+    _lastAnalysis = _lastAnalysis!.copyWith(suggestedThresholds: updated);
 
     emit(OnboardingStep3Adjusting(_lastAnalysis!));
   }
@@ -83,13 +83,14 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         event.profileId,
         _lastAnalysis!.suggestedThresholds,
       );
-      emit(const OnboardingCompleted(
-          'Dispositivo configurado correctamente'));
+      emit(const OnboardingCompleted('Dispositivo configurado correctamente'));
     } catch (e) {
-      emit(OnboardingConfirmError(
-        _lastAnalysis!,
-        e.toString().replaceFirst('Exception: ', ''),
-      ));
+      emit(
+        OnboardingConfirmError(
+          _lastAnalysis!,
+          e.toString().replaceFirst('Exception: ', ''),
+        ),
+      );
     }
   }
 
@@ -109,10 +110,12 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       _lastAnalysis = analysis;
       emit(OnboardingStep3Adjusting(analysis));
     } catch (e) {
-      emit(OnboardingAdjustError(
-        _lastAnalysis!,
-        e.toString().replaceFirst('Exception: ', ''),
-      ));
+      emit(
+        OnboardingAdjustError(
+          _lastAnalysis!,
+          e.toString().replaceFirst('Exception: ', ''),
+        ),
+      );
     }
   }
 }

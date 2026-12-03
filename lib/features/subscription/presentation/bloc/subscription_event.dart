@@ -14,7 +14,10 @@ class FetchSubscription extends SubscriptionEvent {
 class ChangePlanRequested extends SubscriptionEvent {
   final String planType;
   final String billingCycle;
-  const ChangePlanRequested({required this.planType, this.billingCycle = 'monthly'});
+  const ChangePlanRequested({
+    required this.planType,
+    this.billingCycle = 'monthly',
+  });
   @override
   List<Object> get props => [planType, billingCycle];
 }

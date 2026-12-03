@@ -14,7 +14,11 @@ class CircuitComparison extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.lightGray),
         boxShadow: const [
-          BoxShadow(color: Color(0x0D000000), blurRadius: 1, offset: Offset(0, 1)),
+          BoxShadow(
+            color: Color(0x0D000000),
+            blurRadius: 1,
+            offset: Offset(0, 1),
+          ),
         ],
       ),
       child: Column(

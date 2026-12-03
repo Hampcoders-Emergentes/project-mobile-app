@@ -14,11 +14,11 @@ class RegisterRequest extends Equatable {
   });
 
   Map<String, dynamic> toJson() => {
-        'email': email,
-        'password': password,
-        'passwordConfirmation': confirmPassword,
-        'role': role,
-      };
+    'email': email,
+    'password': password,
+    'passwordConfirmation': confirmPassword,
+    'role': role,
+  };
 
   @override
   List<Object> get props => [email, password, confirmPassword, role];

@@ -100,7 +100,9 @@ class _DashboardDrawerState extends State<DashboardDrawer> {
         decoration: BoxDecoration(
           color: AppColors.appBarBg,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.borderLight.withValues(alpha: 0.3)),
+          border: Border.all(
+            color: AppColors.borderLight.withValues(alpha: 0.3),
+          ),
         ),
         child: SizedBox(
           height: 123,
@@ -123,8 +125,11 @@ class _DashboardDrawerState extends State<DashboardDrawer> {
                       ),
                     ],
                   ),
-                  child: const Icon(Icons.person,
-                      size: 32, color: AppColors.brandLogoBg),
+                  child: const Icon(
+                    Icons.person,
+                    size: 32,
+                    color: AppColors.brandLogoBg,
+                  ),
                 ),
               ),
               Positioned(
@@ -163,10 +168,7 @@ class _DashboardDrawerState extends State<DashboardDrawer> {
                 top: 68,
                 child: Text(
                   'ID: $userId',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppColors.idText,
-                  ),
+                  style: const TextStyle(fontSize: 14, color: AppColors.idText),
                 ),
               ),
               Positioned(
@@ -181,8 +183,11 @@ class _DashboardDrawerState extends State<DashboardDrawer> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.star,
-                          size: 12.25, color: AppColors.planBadgeText),
+                      const Icon(
+                        Icons.star,
+                        size: 12.25,
+                        color: AppColors.planBadgeText,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         'Plan Estandar',
@@ -245,9 +250,9 @@ class _DashboardDrawerState extends State<DashboardDrawer> {
     }
 
     if (index == 4) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const SubscriptionPlanPage()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const SubscriptionPlanPage()));
       return;
     }
 
@@ -264,11 +269,7 @@ class _DashboardDrawerState extends State<DashboardDrawer> {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       child: Column(
         children: [
-          const Divider(
-            color: AppColors.borderLight,
-            height: 1,
-            thickness: 1,
-          ),
+          const Divider(color: AppColors.borderLight, height: 1, thickness: 1),
           const SizedBox(height: 17),
           InkWell(
             borderRadius: BorderRadius.circular(8),
