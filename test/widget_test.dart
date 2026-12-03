@@ -277,7 +277,7 @@ void main() {
           shifts: _shifts,
         ),
       );
-      final bar = find.byType(NavigationBar);
+      final bar = find.byType(MobileNavBar);
       expect(bar, findsOneWidget);
       final barRect = tester.getRect(bar);
       final emergency = tester.getRect(find.text('Emergencia'));
@@ -297,7 +297,7 @@ void main() {
       }
       final destinations = find.descendant(
         of: bar,
-        matching: find.byType(NavigationDestination),
+        matching: find.byType(InkWell),
       );
       for (var i = 0; i < 5; i++) {
         final box = tester.getSize(destinations.at(i));
@@ -673,7 +673,7 @@ void main() {
         tester.widget<MobileNavBar>(find.byType(MobileNavBar)).items,
         hasLength(5),
       );
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(MobileNavBar), findsOneWidget);
 
       expect(auth.input, ('01234567', '0527'));
       expect(monitoring.storeId, 'store-worker');

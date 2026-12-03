@@ -216,6 +216,7 @@ class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                 navigation: MobileNavBar(
                   index: _barIndex(_moreDestination),
                   items: _destinations,
+                  featuredIndex: 2,
                   onChanged: (barIndex) {
                     final destination = _barOrder[barIndex];
                     if (destination == _moreDestination) return;
@@ -644,6 +645,7 @@ class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                 index: barIndex,
                 onChanged: (index) => select(_barOrder[index]),
                 items: _destinations,
+                featuredIndex: 2,
               ),
         body: DecoratedBox(
           decoration: BoxDecoration(
