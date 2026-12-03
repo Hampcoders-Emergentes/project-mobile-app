@@ -98,7 +98,13 @@ void main() {
       );
       await tester.tap(find.byIcon(Icons.more_horiz));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Historial de alertas'));
+      final historyRow = find.text('Historial de alertas');
+      await tester.scrollUntilVisible(
+        historyRow.hitTestable(),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(historyRow);
       await tester.pumpAndSettle();
       expect(
         monitoring.historyFilters.first,
@@ -278,7 +284,7 @@ void main() {
     await tester.tap(card);
     await tester.pumpAndSettle();
     expect(find.text('Detalle de alerta'), findsOneWidget);
-    expect(find.textContaining('Área: Cocina'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Área: Cocina')), findsOneWidget);
     expect(monitoring.acknowledgedId, isNull);
 
     final confirm = find.text('Confirmar que la vi');
@@ -298,10 +304,23 @@ void main() {
       120,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.textContaining('Estado: Reconocida'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Estado: Reconocida')),
+      findsOneWidget,
+    );
+
+    // Acknowledging opens a "Lectura confirmada" dialog; dismiss it first.
+    expect(find.text('Lectura confirmada'), findsOneWidget);
+    await tester.tap(find.text('Entendido'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Fuga eléctrica · Crítica'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Fuga eléctrica · Crítica'), findsOneWidget);
     expect(monitoring.emptyAlerts, isFalse);
   });
@@ -538,7 +557,9 @@ void main() {
         find.textContaining('7 detecciones adicionales'),
       );
       expect(first.data, contains('Sensor · Abierta'));
-      expect(first.data, contains('Primera detección 30/11/2026 12:09:18'));
+      // The card shows the most recent detection; the first one is only
+      // shown when no last detection exists.
+      expect(first.data, isNot(contains('Primera detección')));
       expect(first.data, contains('Última detección 30/11/2026 12:10:15'));
       expect(find.textContaining('5 detecciones adicionales'), findsOneWidget);
     },
@@ -589,7 +610,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.widget<GlassNavBar>(find.byType(GlassNavBar)).items,
-        hasLength(5),
+        hasLength(6),
       );
       expect(find.byType(BackdropFilter), findsOneWidget);
       final navigation = find.byType(GlassNavBar);
