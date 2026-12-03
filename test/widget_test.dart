@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app_electrolink/core/domain/app_failure.dart';
-import 'package:mobile_app_electrolink/core/widgets/glass_nav_bar.dart';
+import 'package:mobile_app_electrolink/core/widgets/mobile_nav_bar.dart';
 import 'package:mobile_app_electrolink/core/widgets/loading_button.dart';
 import 'package:mobile_app_electrolink/features/worker_auth/presentation/splash_page.dart';
 import 'package:mobile_app_electrolink/features/worker_auth/domain/worker_auth_repository.dart';
@@ -217,7 +217,7 @@ void main() {
       expect(auth.joined?.email, 'demo@example.com');
       expect(auth.signIns, 0);
       expect(monitoring.storeId, _worker.storeId);
-      expect(find.byType(GlassNavBar), findsOneWidget);
+      expect(find.byType(MobileNavBar), findsOneWidget);
     },
   );
 
@@ -242,12 +242,11 @@ void main() {
       expect(find.text('Fuga eléctrica crítica'), findsOneWidget);
       for (final (icon, heading) in [
         (Icons.inventory_2_outlined, 'Áreas y equipos'),
-        (Icons.cleaning_services_outlined, 'Áreas del local'),
         (Icons.more_horiz, _worker.fullName),
       ]) {
         await tester.tap(
           find.descendant(
-            of: find.byType(GlassNavBar),
+            of: find.byType(MobileNavBar),
             matching: find.byIcon(icon),
           ),
         );
@@ -261,6 +260,62 @@ void main() {
       }
     },
   );
+
+  for (final size in const [Size(360, 800), Size(393, 852)]) {
+    testWidgets('Navigation and Emergencia do not overlap or overflow at '
+        '${size.width.toInt()}x${size.height.toInt()}', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpElectroLink(
+        ElectroLinkApp(
+          auth: _Auth()..session = _worker,
+          monitoring: _Monitoring(),
+          reports: _Reports(),
+          shifts: _shifts,
+        ),
+      );
+      final bar = find.byType(NavigationBar);
+      expect(bar, findsOneWidget);
+      final barRect = tester.getRect(bar);
+      final emergency = tester.getRect(find.text('Emergencia'));
+      expect(emergency.bottom, lessThanOrEqualTo(barRect.top));
+      expect(barRect.bottom, lessThanOrEqualTo(size.height));
+      for (final label in const [
+        'Inicio',
+        'Equipos',
+        'Reportar',
+        'Alertas',
+        'Más',
+      ]) {
+        final rect = tester.getRect(
+          find.descendant(of: bar, matching: find.text(label)),
+        );
+        expect(barRect.contains(rect.center), isTrue, reason: label);
+      }
+      final destinations = find.descendant(
+        of: bar,
+        matching: find.byType(NavigationDestination),
+      );
+      for (var i = 0; i < 5; i++) {
+        final box = tester.getSize(destinations.at(i));
+        expect(box.width, greaterThanOrEqualTo(48));
+        expect(box.height, greaterThanOrEqualTo(48));
+      }
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.descendant(of: bar, matching: find.text('Más')));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Cerrar sesión'), findsNothing);
+      await tester.ensureVisible(find.text('Cerrar sesión'));
+      await tester.pumpAndSettle();
+      final logout = tester.getRect(find.text('Cerrar sesión'));
+      expect(logout.bottom, lessThanOrEqualTo(tester.getRect(bar).top));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('Opening an alert only confirms it on explicit request', (
     tester,
@@ -304,10 +359,7 @@ void main() {
       120,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(
-      find.bySemanticsLabel(RegExp('Estado: Reconocida')),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel(RegExp('Estado: Reconocida')), findsOneWidget);
 
     // Acknowledging opens a "Lectura confirmada" dialog; dismiss it first.
     expect(find.text('Lectura confirmada'), findsOneWidget);
@@ -410,7 +462,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sin alertas activas.'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Cerrar sesión'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(MobileNavBar),
+        matching: find.text('Más'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Cerrar sesión'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
     expect(changes.hasListener, isFalse);
     unawaited(changes.close());
@@ -597,7 +658,7 @@ void main() {
       expect(tester.widget<TextButton>(loginButton).onPressed, isNull);
       expect(tester.getSize(loginButton).width, 56);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.byType(GlassNavBar), findsNothing);
+      expect(find.byType(MobileNavBar), findsNothing);
 
       signIn.complete();
       await tester.pump();
@@ -609,18 +670,10 @@ void main() {
       expect(entrance, findsOneWidget);
       await tester.pumpAndSettle();
       expect(
-        tester.widget<GlassNavBar>(find.byType(GlassNavBar)).items,
-        hasLength(6),
+        tester.widget<MobileNavBar>(find.byType(MobileNavBar)).items,
+        hasLength(5),
       );
-      expect(find.byType(BackdropFilter), findsOneWidget);
-      final navigation = find.byType(GlassNavBar);
-      final list = find.byType(ListView).first;
-      await tester.drag(list, const Offset(0, -140));
-      await tester.pumpAndSettle();
-      expect(tester.widget<GlassNavBar>(navigation).compact, isTrue);
-      await tester.drag(list, const Offset(0, 140));
-      await tester.pumpAndSettle();
-      expect(tester.widget<GlassNavBar>(navigation).compact, isFalse);
+      expect(find.byType(NavigationBar), findsOneWidget);
 
       expect(auth.input, ('01234567', '0527'));
       expect(monitoring.storeId, 'store-worker');
@@ -647,7 +700,16 @@ void main() {
       expect(find.text('Local Demo'), findsOneWidget);
       expect(auth.signIns, 1);
 
-      await tester.tap(find.byTooltip('Cerrar sesión'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(MobileNavBar),
+          matching: find.text('Más'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Cerrar sesión'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cerrar sesión'));
       await tester.pumpAndSettle();
       expect(find.text('Ingresar'), findsOneWidget);
       expect(auth.session, isNull);
@@ -699,7 +761,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
-        of: find.byType(GlassNavBar),
+        of: find.byType(MobileNavBar),
         matching: find.byIcon(Icons.inventory_2_outlined),
       ),
     );
@@ -750,7 +812,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.tap(find.byIcon(Icons.flag_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Paso 1 de 3'), findsOneWidget);
     await tester.tap(find.text('Freidora 1'));
@@ -824,10 +886,19 @@ void main() {
       expect(find.text('Fuga eléctrica crítica'), findsOneWidget);
       await tester.tap(
         find.descendant(
-          of: find.byType(GlassNavBar),
-          matching: find.byIcon(Icons.cleaning_services_outlined),
+          of: find.byType(MobileNavBar),
+          matching: find.text('Más'),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Limpieza'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Limpieza'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Limpieza'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Seguridad para limpieza sin verificar.'),
@@ -842,7 +913,7 @@ void main() {
       expect(find.text('Cocina'), findsOneWidget);
       await tester.tap(
         find.descendant(
-          of: find.byType(GlassNavBar),
+          of: find.byType(MobileNavBar),
           matching: find.byIcon(Icons.inventory_2_outlined),
         ),
       );

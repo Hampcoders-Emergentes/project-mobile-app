@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/picker_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -47,6 +48,7 @@ class _WorkerJoinScreenState extends State<WorkerJoinScreen> {
   }
 
   Future<void> _submit() async {
+    HapticFeedback.lightImpact();
     if (_submitting || !_form.currentState!.validate()) return;
     final auth = context.read<WorkerAuthController>();
     FocusScope.of(context).unfocus();
@@ -145,7 +147,9 @@ class _WorkerJoinScreenState extends State<WorkerJoinScreen> {
               child: Form(
                 key: _form,
                 child: ListView(
-                  padding: const EdgeInsets.all(20),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                   children: [
                     WorkerNotice(
                       icon: Icons.storefront_outlined,
@@ -211,21 +215,14 @@ class _WorkerJoinScreenState extends State<WorkerJoinScreen> {
                     const SizedBox(height: 12),
                     _pinField(confirm: true),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      initialValue: _role,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Rol operativo',
-                      ),
-                      forceErrorText: _serverError('roleLabel'),
-                      items: [
-                        for (final role in _roles)
-                          DropdownMenuItem(value: role, child: Text(role)),
-                      ],
+                    PickerField<String>(
+                      label: 'Rol operativo',
+                      value: _role,
+                      errorText: _serverError('roleLabel'),
+                      options: [for (final role in _roles) (role, role)],
                       onChanged: _submitting
                           ? null
                           : (role) {
-                              if (role == null) return;
                               setState(() => _role = role);
                               _clearFieldError('roleLabel');
                             },

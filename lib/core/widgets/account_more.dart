@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
 import 'worker_visuals.dart';
@@ -123,7 +124,12 @@ class AccountMoreScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
-              padding: EdgeInsets.all(tokens.spacing),
+              padding: EdgeInsets.fromLTRB(
+                tokens.spacing,
+                tokens.spacing,
+                tokens.spacing,
+                tokens.spacing + 80,
+              ),
               children: [content],
             ),
           ),
@@ -171,7 +177,10 @@ class AccountMoreSection extends StatelessWidget {
               borderRadius: BorderRadius.circular(tokens.chipRadius),
             ),
           ),
-          onPressed: onSignOut,
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            onSignOut();
+          },
           icon: const Icon(Icons.logout_rounded),
           label: const Text('Cerrar sesión'),
         ),
@@ -245,12 +254,19 @@ class AccountMoreRow extends StatelessWidget {
       ),
       title: Text(
         title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: const TextStyle(
           color: AppColors.darkNavy,
           fontWeight: FontWeight.w700,
         ),
       ),
-      subtitle: Text(subtitle, style: const TextStyle(color: AppColors.idText)),
+      subtitle: Text(
+        subtitle,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: AppColors.idText),
+      ),
       trailing: onTap == null
           ? null
           : const ExcludeSemantics(child: Icon(Icons.chevron_right)),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/account_more.dart';
-import '../../../core/widgets/glass_nav_bar.dart';
+import '../../../core/widgets/mobile_nav_bar.dart';
 
 enum StaffDestination { home, alerts, energy, management, more }
 
@@ -16,10 +16,8 @@ class StaffSectionNavigation extends StatelessWidget {
   final ValueChanged<StaffDestination> onSelected;
 
   @override
-  Widget build(BuildContext context) => GlassNavBar(
+  Widget build(BuildContext context) => MobileNavBar(
     index: destination.index,
-    compact: false,
-    showAllLabels: true,
     onChanged: (index) {
       final selected = StaffDestination.values[index];
       if (selected != destination &&

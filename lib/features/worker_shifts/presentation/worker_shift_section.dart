@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/domain/app_failure.dart';
 import '../../../core/theme/worker_notice.dart';
@@ -77,6 +78,7 @@ class _WorkerShiftSectionState extends State<WorkerShiftSection> {
   }
 
   Future<void> _submit() async {
+    HapticFeedback.lightImpact();
     if (_busy || !_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
 

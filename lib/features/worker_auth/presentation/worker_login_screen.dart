@@ -39,6 +39,7 @@ class _WorkerLoginScreenState extends State<WorkerLoginScreen> {
   }
 
   void _submit() {
+    HapticFeedback.lightImpact();
     final auth = context.read<WorkerAuthController>();
     if (!_valid || auth.state.busy || auth.state.needsStorageCleanup) return;
     if (!_form.currentState!.validate()) return;

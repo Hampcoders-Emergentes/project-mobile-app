@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/domain/app_failure.dart';
@@ -10,7 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/worker_notice.dart';
 import '../../../core/theme/worker_theme.dart';
 import '../../../core/widgets/account_more.dart';
-import '../../../core/widgets/glass_nav_bar.dart';
+import '../../../core/widgets/mobile_nav_bar.dart';
 import '../../../core/widgets/worker_visuals.dart';
 import '../../worker_emergency/presentation/worker_emergency_screen.dart';
 import '../../worker_reports/domain/worker_report_repository.dart';
@@ -50,7 +49,6 @@ class WorkerMonitoringScreen extends StatefulWidget {
 }
 
 class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
-  bool _compactNav = false;
   late final AppLifecycleListener _lifecycle;
   WorkerLeakageAlarm? _alarm;
   late bool _foreground;
@@ -215,18 +213,24 @@ class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
             BlocBuilder<WorkerMonitoringController, WorkerMonitoringState>(
               builder: (context, state) => AccountMoreScreen(
                 subtitle: state.layout.data?.name,
-                navigation: GlassNavBar(
-                  index: _moreDestination,
-                  compact: false,
+                navigation: MobileNavBar(
+                  index: _barIndex(_moreDestination),
                   items: _destinations,
-                  featuredIndex: 2,
-                  onChanged: (destination) {
+                  onChanged: (barIndex) {
+                    final destination = _barOrder[barIndex];
                     if (destination == _moreDestination) return;
                     Navigator.of(context).popUntil((route) => route.isFirst);
                     _selectDestination(destination);
                   },
                 ),
-                content: _moreSection(state.layout.data, _openShiftFromMore),
+                content: _moreSection(
+                  state.layout.data,
+                  _openShiftFromMore,
+                  () {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    _selectDestination(_cleaningDestination);
+                  },
+                ),
               ),
             ),
       ),
@@ -291,47 +295,56 @@ class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
     }
   }
 
-  Widget _moreSection(StoreLayout? layout, VoidCallback onEndShift) =>
-      AccountMoreSection(
-        account: [
-          AccountMoreRow(
-            icon: Icons.person_outline,
-            title: widget.workerName,
-            subtitle: 'Cuenta del trabajador',
-          ),
-          AccountMoreRow(
-            icon: Icons.store_outlined,
-            title: 'Local asignado',
-            subtitle: layout?.name ?? 'Sin información del local',
-          ),
-          const AccountMoreRow(
-            icon: Icons.lock_outline,
-            title: 'Acceso a Electrolink',
-            subtitle: 'DNI y PIN',
-          ),
-        ],
-        activity: [
-          AccountMoreRow(
-            icon: Icons.notifications_outlined,
-            title: 'Historial de alertas',
-            subtitle: 'Alertas anteriores y archivadas',
-            onTap: _openAlertHistory,
-          ),
-          AccountMoreRow(
-            icon: Icons.history,
-            title: 'Historial de turnos',
-            subtitle: 'Revisa tus cierres de turno',
-            onTap: _openShiftHistory,
-          ),
-          AccountMoreRow(
-            icon: Icons.assignment_outlined,
-            title: 'Terminar mi turno',
-            subtitle: 'Registra tu entrega de turno',
-            onTap: onEndShift,
-          ),
-        ],
-        onSignOut: widget.onSignOut,
-      );
+  Widget _moreSection(
+    StoreLayout? layout,
+    VoidCallback onEndShift,
+    VoidCallback onCleaning,
+  ) => AccountMoreSection(
+    account: [
+      AccountMoreRow(
+        icon: Icons.person_outline,
+        title: widget.workerName,
+        subtitle: 'Cuenta del trabajador',
+      ),
+      AccountMoreRow(
+        icon: Icons.store_outlined,
+        title: 'Local asignado',
+        subtitle: _storeName(layout),
+      ),
+      const AccountMoreRow(
+        icon: Icons.lock_outline,
+        title: 'Acceso a Electrolink',
+        subtitle: 'DNI y PIN',
+      ),
+    ],
+    activity: [
+      AccountMoreRow(
+        icon: Icons.notifications_outlined,
+        title: 'Historial de alertas',
+        subtitle: 'Alertas anteriores y archivadas',
+        onTap: _openAlertHistory,
+      ),
+      AccountMoreRow(
+        icon: Icons.history,
+        title: 'Historial de turnos',
+        subtitle: 'Revisa tus cierres de turno',
+        onTap: _openShiftHistory,
+      ),
+      AccountMoreRow(
+        icon: Icons.cleaning_services_outlined,
+        title: 'Limpieza',
+        subtitle: 'Consulta las áreas de tu local',
+        onTap: onCleaning,
+      ),
+      AccountMoreRow(
+        icon: Icons.assignment_outlined,
+        title: 'Terminar mi turno',
+        subtitle: 'Registra tu entrega de turno',
+        onTap: onEndShift,
+      ),
+    ],
+    onSignOut: widget.onSignOut,
+  );
 
   Widget _shiftSection(WorkerMonitoringState state, VoidCallback onFinished) =>
       WorkerShiftSection(
@@ -524,11 +537,14 @@ class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
     final showingMore = _destination == _moreDestination;
     final useLightHeader = showingPanel || showingAlerts || showingMore;
     final selectedTab = showingShift ? 0 : _destination;
+    final barIndex = _barIndex(selectedTab);
     final selectedLabel = showingShift
         ? 'Entrega de turno'
         : showingPanel
         ? 'Panel en Vivo'
-        : _destinations[selectedTab].label;
+        : _destination == _cleaningDestination
+        ? 'Limpieza'
+        : _destinations[barIndex].label;
     final theme = Theme.of(context);
     final tokens = ElectroTokens.of(context);
 
@@ -561,7 +577,6 @@ class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
         }
       },
       child: Scaffold(
-        extendBody: !wide,
         floatingActionButton: WorkerEmergencyButton(
           critical:
               !liveDisconnected &&
@@ -600,10 +615,10 @@ class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
               ),
               const SizedBox(height: 2),
               Tooltip(
-                message: layout?.name ?? 'Mi local',
+                message: _storeName(layout),
                 excludeFromSemantics: true,
                 child: Text(
-                  layout?.name ?? 'Mi local',
+                  _storeName(layout),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -621,21 +636,14 @@ class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
               tooltip: 'Actualizar datos',
               icon: const Icon(Icons.refresh_rounded),
             ),
-            IconButton(
-              onPressed: widget.onSignOut,
-              tooltip: 'Cerrar sesión',
-              icon: const Icon(Icons.logout_rounded),
-            ),
           ],
         ),
         bottomNavigationBar: wide
             ? null
-            : GlassNavBar(
-                index: selectedTab,
-                compact: _compactNav,
-                onChanged: select,
+            : MobileNavBar(
+                index: barIndex,
+                onChanged: (index) => select(_barOrder[index]),
                 items: _destinations,
-                featuredIndex: 2,
               ),
         body: DecoratedBox(
           decoration: BoxDecoration(
@@ -657,8 +665,8 @@ class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
               children: [
                 if (wide) ...[
                   NavigationRail(
-                    selectedIndex: selectedTab,
-                    onDestinationSelected: select,
+                    selectedIndex: barIndex,
+                    onDestinationSelected: (index) => select(_barOrder[index]),
                     labelType: NavigationRailLabelType.all,
                     indicatorColor: theme.colorScheme.primaryContainer,
                     scrollable: true,
@@ -679,204 +687,181 @@ class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 640),
-                        child: NotificationListener<UserScrollNotification>(
-                          onNotification: (notification) {
-                            if (wide || notification.depth != 0) return false;
-                            final compact = switch (notification.direction) {
-                              ScrollDirection.reverse => true,
-                              ScrollDirection.forward => false,
-                              ScrollDirection.idle => _compactNav,
-                            };
-                            if (compact != _compactNav) {
-                              setState(() => _compactNav = compact);
-                            }
-                            return false;
-                          },
-                          child: ListView(
-                            key: PageStorageKey(_destination),
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              tokens.spacing,
-                              tokens.spacing,
-                              tokens.spacing,
-                              WorkerEmergencyButton.scrollClearance +
-                                  (wide
-                                      ? 0
-                                      : GlassNavBar.height +
-                                            MediaQuery.paddingOf(
-                                              context,
-                                            ).bottom),
-                            ),
-                            children: [
-                              if (state.loading &&
-                                  ((_destination == 0 &&
-                                          state.alerts.data == null) ||
-                                      (_destination == 1 && layout == null)))
-                                const ShimmerList()
-                              else if (state.loading) ...[
-                                const LinearProgressIndicator(
-                                  semanticsLabel: 'Actualizando datos',
-                                ),
-                                const SizedBox(height: 16),
-                              ],
-                              ..._statusNotices(state, equipmentNames),
-                              TweenAnimationBuilder<double>(
-                                key: ValueKey(_destination),
-                                tween: Tween(begin: 0, end: 1),
-                                duration:
-                                    MediaQuery.disableAnimationsOf(context)
-                                    ? Duration.zero
-                                    : const Duration(milliseconds: 160),
-                                curve: Curves.easeOutCubic,
-                                builder: (context, value, child) => Opacity(
-                                  opacity: 0.8 + 0.2 * value,
-                                  child: child,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    if (_destination == 0) ...[
-                                      if (controller.telemetry
-                                          case final telemetry?) ...[
-                                        WorkerLivePanel(
-                                          key: _livePanel,
-                                          repository: telemetry,
-                                          storeId: controller.storeId,
-                                          criticalAlerts:
-                                              state.alerts.failure == null
-                                              ? state.alerts.data?.items
-                                                    .where(
-                                                      (item) => item.isCritical,
-                                                    )
-                                                    .length
-                                              : null,
-                                        ),
-                                        SizedBox(height: tokens.sectionGap),
-                                      ],
-                                      _alertsSection(state, equipmentNames),
-                                      if (_recoveredShift != null) ...[
-                                        SizedBox(height: tokens.gap),
-                                        WorkerNotice(
-                                          icon: Icons
-                                              .assignment_turned_in_outlined,
-                                          title: 'Cierre pendiente registrado',
-                                          tone: WorkerNoticeTone.success,
-                                          live: true,
-                                          action: TextButton(
-                                            onPressed: () =>
-                                                select(_shiftDestination),
-                                            child: const Text(
-                                              'Ver comprobante',
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                      SizedBox(height: tokens.sectionGap),
-                                      const SectionHeader(
-                                        '¿Qué vas a hacer?',
-                                        icon: Icons.assignment_outlined,
-                                      ),
-
-                                      const SizedBox(height: 10),
-                                      const WorkerNotice(
-                                        icon: Icons.health_and_safety_outlined,
-                                        title:
-                                            'Seguridad para limpieza sin verificar.',
-                                        message:
-                                            'Consulta al encargado antes de limpiar.',
-                                      ),
-                                      const SizedBox(height: 8),
-                                      _WorkerAction(
-                                        icon: Icons.cleaning_services_outlined,
-                                        title: 'Voy a limpiar',
-                                        subtitle:
-                                            'Consulta las áreas de tu local',
-                                        onTap: () => select(3),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      _WorkerAction(
-                                        icon: Icons.assignment_outlined,
-                                        title: 'Terminar mi turno',
-                                        subtitle:
-                                            'Deja una nota para quien sigue',
-                                        onTap: () => select(_shiftDestination),
-                                      ),
-                                      SizedBox(height: tokens.sectionGap),
-                                      _latestShiftSection(context),
-                                    ] else if (_destination == 1)
-                                      WorkerEquipmentSection(
-                                        result: state.layout,
-                                        loading: state.loading,
-                                        onRefresh: controller.refresh,
-                                        alerts:
-                                            state.alerts.data?.items ??
-                                            const [],
-                                        alertsMayBeStale:
-                                            liveDisconnected ||
-                                            state.alerts.failure != null,
-                                        onReport: (equipmentId) => _report(
-                                          layout!,
-                                          equipmentId: equipmentId,
-                                        ),
-                                      )
-                                    else if (_destination == 3) ...[
-                                      const WorkerNotice(
-                                        icon: Icons.health_and_safety_outlined,
-                                        title:
-                                            'Seguridad para limpieza sin verificar.',
-                                        message:
-                                            'Consulta al encargado antes de limpiar.',
-                                        tone: WorkerNoticeTone.caution,
-                                      ),
-                                      if (layout != null &&
-                                          layout.areas.isNotEmpty) ...[
-                                        const SizedBox(height: 20),
-                                        const SectionHeader(
-                                          'Áreas del local',
-                                          icon: Icons.room_outlined,
-                                        ),
-                                        const SizedBox(height: 10),
-                                        for (final area in layout.areas)
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              bottom: 8,
-                                            ),
-                                            child: WorkerNotice(
-                                              icon: Icons.room_outlined,
-                                              title: area.name,
-                                              badge: const StatusChip(
-                                                'Seguridad sin verificar',
-                                                tone: WorkerNoticeTone.caution,
-                                                icon: Icons.shield_outlined,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ] else if (showingAlerts)
-                                      _alertsSection(
-                                        state,
-                                        equipmentNames,
-                                        onHistory: _openAlertHistory,
-                                      )
-                                    else if (showingMore)
-                                      _moreSection(
-                                        layout,
-                                        () => select(_shiftDestination),
-                                      )
-                                    else
-                                      _shiftSection(
-                                        state,
-                                        () => setState(() {
-                                          _recoveredShift = null;
-                                          _destination = 0;
-                                        }),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                        child: ListView(
+                          key: PageStorageKey(_destination),
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(
+                            tokens.spacing,
+                            tokens.spacing,
+                            tokens.spacing,
+                            WorkerEmergencyButton.scrollClearance,
                           ),
+                          children: [
+                            if (state.loading &&
+                                ((_destination == 0 &&
+                                        state.alerts.data == null) ||
+                                    (_destination == 1 && layout == null)))
+                              const ShimmerList()
+                            else if (state.loading) ...[
+                              const LinearProgressIndicator(
+                                semanticsLabel: 'Actualizando datos',
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+                            ..._statusNotices(state, equipmentNames),
+                            TweenAnimationBuilder<double>(
+                              key: ValueKey(_destination),
+                              tween: Tween(begin: 0, end: 1),
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 160),
+                              curve: Curves.easeOutCubic,
+                              builder: (context, value, child) => Opacity(
+                                opacity: 0.8 + 0.2 * value,
+                                child: child,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (_destination == 0) ...[
+                                    if (controller.telemetry
+                                        case final telemetry?) ...[
+                                      WorkerLivePanel(
+                                        key: _livePanel,
+                                        repository: telemetry,
+                                        storeId: controller.storeId,
+                                        criticalAlerts:
+                                            state.alerts.failure == null
+                                            ? state.alerts.data?.items
+                                                  .where(
+                                                    (item) => item.isCritical,
+                                                  )
+                                                  .length
+                                            : null,
+                                      ),
+                                      SizedBox(height: tokens.sectionGap),
+                                    ],
+                                    _alertsSection(state, equipmentNames),
+                                    if (_recoveredShift != null) ...[
+                                      SizedBox(height: tokens.gap),
+                                      WorkerNotice(
+                                        icon:
+                                            Icons.assignment_turned_in_outlined,
+                                        title: 'Cierre pendiente registrado',
+                                        tone: WorkerNoticeTone.success,
+                                        live: true,
+                                        action: TextButton(
+                                          onPressed: () =>
+                                              select(_shiftDestination),
+                                          child: const Text('Ver comprobante'),
+                                        ),
+                                      ),
+                                    ],
+                                    SizedBox(height: tokens.sectionGap),
+                                    const SectionHeader(
+                                      '¿Qué vas a hacer?',
+                                      icon: Icons.assignment_outlined,
+                                    ),
+
+                                    const SizedBox(height: 10),
+                                    const WorkerNotice(
+                                      icon: Icons.health_and_safety_outlined,
+                                      title:
+                                          'Seguridad para limpieza sin verificar.',
+                                      message:
+                                          'Consulta al encargado antes de limpiar.',
+                                    ),
+                                    const SizedBox(height: 8),
+                                    _WorkerAction(
+                                      icon: Icons.cleaning_services_outlined,
+                                      title: 'Voy a limpiar',
+                                      subtitle:
+                                          'Consulta las áreas de tu local',
+                                      onTap: () => select(_cleaningDestination),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    _WorkerAction(
+                                      icon: Icons.assignment_outlined,
+                                      title: 'Terminar mi turno',
+                                      subtitle:
+                                          'Deja una nota para quien sigue',
+                                      onTap: () => select(_shiftDestination),
+                                    ),
+                                    SizedBox(height: tokens.sectionGap),
+                                    _latestShiftSection(context),
+                                  ] else if (_destination == 1)
+                                    WorkerEquipmentSection(
+                                      result: state.layout,
+                                      loading: state.loading,
+                                      onRefresh: controller.refresh,
+                                      alerts:
+                                          state.alerts.data?.items ?? const [],
+                                      alertsMayBeStale:
+                                          liveDisconnected ||
+                                          state.alerts.failure != null,
+                                      onReport: (equipmentId) => _report(
+                                        layout!,
+                                        equipmentId: equipmentId,
+                                      ),
+                                    )
+                                  else if (_destination ==
+                                      _cleaningDestination) ...[
+                                    const WorkerNotice(
+                                      icon: Icons.health_and_safety_outlined,
+                                      title:
+                                          'Seguridad para limpieza sin verificar.',
+                                      message:
+                                          'Consulta al encargado antes de limpiar.',
+                                      tone: WorkerNoticeTone.caution,
+                                    ),
+                                    if (layout != null &&
+                                        layout.areas.isNotEmpty) ...[
+                                      const SizedBox(height: 20),
+                                      const SectionHeader(
+                                        'Áreas del local',
+                                        icon: Icons.room_outlined,
+                                      ),
+                                      const SizedBox(height: 10),
+                                      for (final area in layout.areas)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 8,
+                                          ),
+                                          child: WorkerNotice(
+                                            icon: Icons.room_outlined,
+                                            title: area.name,
+                                            badge: const StatusChip(
+                                              'Seguridad sin verificar',
+                                              tone: WorkerNoticeTone.caution,
+                                              icon: Icons.shield_outlined,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ] else if (showingAlerts)
+                                    _alertsSection(
+                                      state,
+                                      equipmentNames,
+                                      onHistory: _openAlertHistory,
+                                    )
+                                  else if (showingMore)
+                                    _moreSection(
+                                      layout,
+                                      () => select(_shiftDestination),
+                                      () => select(_cleaningDestination),
+                                    )
+                                  else
+                                    _shiftSection(
+                                      state,
+                                      () => setState(() {
+                                        _recoveredShift = null;
+                                        _destination = 0;
+                                      }),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -925,9 +910,26 @@ class _WorkerAction extends StatelessWidget {
   }
 }
 
+String _storeName(StoreLayout? layout) {
+  final name = layout?.name.trim();
+  return name == null || name.isEmpty ? 'Mi local' : name;
+}
+
+const _cleaningDestination = 3;
 const _alertsDestination = 4;
 const _moreDestination = 5;
 const _shiftDestination = 6;
+
+/// Destination id shown at each bottom-bar position. Limpieza lives in Más.
+const _barOrder = [0, 1, 2, _alertsDestination, _moreDestination];
+
+/// Bottom-bar position for [destination]; hidden destinations (Limpieza,
+/// Entrega de turno) highlight the tab they are reached from.
+int _barIndex(int destination) => switch (destination) {
+  _cleaningDestination => _barOrder.indexOf(_moreDestination),
+  _shiftDestination => 0,
+  _ => _barOrder.indexOf(destination),
+};
 
 const _destinations = [
   NavigationDestination(
@@ -941,22 +943,9 @@ const _destinations = [
     label: 'Equipos',
   ),
   NavigationDestination(
-    icon: DecoratedBox(
-      decoration: BoxDecoration(
-        color: WorkerTheme.blue,
-        shape: BoxShape.circle,
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(12),
-        child: Icon(Icons.send_rounded, size: 20, color: AppColors.surface),
-      ),
-    ),
+    icon: Icon(Icons.flag_outlined),
+    selectedIcon: Icon(Icons.flag_rounded),
     label: 'Reportar',
-  ),
-  NavigationDestination(
-    icon: Icon(Icons.cleaning_services_outlined),
-    selectedIcon: Icon(Icons.cleaning_services_rounded),
-    label: 'Limpieza',
   ),
   NavigationDestination(
     icon: Icon(Icons.notifications_outlined),

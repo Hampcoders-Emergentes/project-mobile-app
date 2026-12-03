@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/widgets/account_more.dart';
@@ -99,6 +100,7 @@ class _WorkerAlertHistoryScreenState extends State<WorkerAlertHistoryScreen> {
 
   Future<void> _changeArchive(String id, {required bool archive}) async {
     if (_changingId != null) return;
+    HapticFeedback.lightImpact();
     final monitoring = context.read<WorkerMonitoringController>();
     _messages.currentState?.hideCurrentSnackBar();
     if (!archive && _undoId == id) _undoTimer?.cancel();

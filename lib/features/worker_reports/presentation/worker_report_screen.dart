@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/widgets/account_more.dart';
 import '../../../core/domain/app_failure.dart';
@@ -53,6 +54,7 @@ class _WorkerReportScreenState extends State<WorkerReportScreen> {
   }
 
   Future<void> _submit() async {
+    HapticFeedback.lightImpact();
     if (_submitting || !_form.currentState!.validate()) return;
     final target = _equipment[_equipmentId]!;
     FocusScope.of(context).unfocus();
@@ -123,6 +125,8 @@ class _WorkerReportScreenState extends State<WorkerReportScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: ListView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 key: ValueKey(receipt == null ? _step : 'report-receipt'),
                 padding: const EdgeInsets.fromLTRB(
                   20,

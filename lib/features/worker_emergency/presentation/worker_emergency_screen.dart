@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/widgets/account_more.dart';
 import '../../../core/theme/app_theme.dart';
@@ -17,7 +18,7 @@ class WorkerEmergencyButton extends StatelessWidget {
   final bool critical;
   final bool outlined;
 
-  static const scrollClearance = 88.0;
+  static const scrollClearance = 96.0;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +43,7 @@ class WorkerEmergencyButton extends StatelessWidget {
       ),
       label: const Text('Emergencia'),
       onPressed: () {
+        HapticFeedback.lightImpact();
         Navigator.of(context).push<void>(
           MaterialPageRoute<void>(
             builder: (_) => const WorkerEmergencyScreen(),

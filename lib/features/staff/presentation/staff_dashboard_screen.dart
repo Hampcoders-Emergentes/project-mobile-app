@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/picker_sheet.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/account_more.dart';
@@ -332,11 +333,6 @@ class StaffDashboardScreenState extends State<StaffDashboardScreen>
           onPressed: controller.refresh,
           icon: const Icon(Icons.refresh),
         ),
-        IconButton(
-          tooltip: 'Cerrar sesión',
-          onPressed: () => context.read<StaffSession>().signOut(),
-          icon: const Icon(Icons.logout),
-        ),
       ],
     ),
     body: BlocBuilder<StaffDashboardController, StaffDashboardState>(
@@ -392,38 +388,22 @@ class StaffDashboardScreenState extends State<StaffDashboardScreen>
                 ),
                 if (state.stores.isNotEmpty) ...[
                   const SizedBox(height: 20),
-                  InputDecorator(
-                    decoration: const InputDecoration(labelText: 'Local'),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        isExpanded: true,
-                        value: state.selected?.id,
-                        items: state.stores
-                            .map(
-                              (s) => DropdownMenuItem(
-                                value: s.id,
-                                child: Text(
-                                  s.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (id) {
-                          if (id != null) {
-                            controller.select(
-                              state.stores.firstWhere((s) => s.id == id),
-                            );
-                          }
-                        },
-                      ),
+                  PickerField<String>(
+                    label: 'Local',
+                    value: state.selected?.id,
+                    options: [for (final s in state.stores) (s.id, s.name)],
+                    onChanged: (id) => controller.select(
+                      state.stores.firstWhere((s) => s.id == id),
                     ),
                   ),
                   if (state.selected != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Text(state.selected!.address),
+                      child: Text(
+                        state.selected!.address,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                 ],
                 if (state.loading)
