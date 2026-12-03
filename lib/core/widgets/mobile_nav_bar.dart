@@ -7,11 +7,11 @@ import '../theme/app_theme.dart';
 
 /// Floating translucent glass pill navigation.
 ///
-/// Every item is icon + short label with a 48dp+ touch target. The selected
+/// Icon-only items (labels live in tooltips and semantics), each with a 48dp+
+/// touch target. The selected
 /// item sits in a light-blue pill; [featuredIndex] renders a circular primary
 /// action centered inside the bar (never outside its border). The bar handles
-/// the bottom system inset itself and scales text at most 1.2x so labels never
-/// truncate on 360dp screens.
+/// the bottom system inset itself.
 class MobileNavBar extends StatelessWidget {
   const MobileNavBar({
     super.key,
@@ -21,7 +21,7 @@ class MobileNavBar extends StatelessWidget {
     this.featuredIndex,
   });
 
-  static const barHeight = 80.0;
+  static const barHeight = 72.0;
   static const _margin = 16.0;
   static const _verticalMargin = 8.0;
 
@@ -151,63 +151,41 @@ class _NavItem extends StatelessWidget {
       data: IconThemeData(color: foreground, size: 24),
       child: selected ? item.selectedIcon ?? item.icon : item.icon,
     );
-    final label = Text(
-      item.label,
-      maxLines: 1,
-      softWrap: false,
-      overflow: TextOverflow.ellipsis,
-      style: theme.textTheme.labelSmall?.copyWith(
-        color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant,
-        fontWeight: selected || featured ? FontWeight.w700 : FontWeight.w600,
-      ),
-    );
     final Widget content = featured
-        ? Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  shape: BoxShape.circle,
-                  border: selected
-                      ? Border.all(color: colors.primaryContainer, width: 3)
-                      : null,
-                ),
-                child: icon,
-              ),
-              label,
-            ],
+        ? Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.primary,
+              shape: BoxShape.circle,
+              border: selected
+                  ? Border.all(color: colors.primaryContainer, width: 3)
+                  : null,
+            ),
+            child: icon,
           )
         : Container(
-            constraints: const BoxConstraints(minHeight: 56),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            decoration: ShapeDecoration(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
               color: selected ? colors.primaryContainer : Colors.transparent,
-              shape: const StadiumBorder(),
+              shape: BoxShape.circle,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [icon, const SizedBox(height: 2), label],
-            ),
+            child: icon,
           );
     return Semantics(
       button: true,
       selected: selected,
       label: item.label,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: ExcludeSemantics(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: content,
-            ),
-          ),
+      child: Tooltip(
+        message: item.label,
+        excludeFromSemantics: true,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: ExcludeSemantics(child: Center(child: content)),
         ),
       ),
     );
