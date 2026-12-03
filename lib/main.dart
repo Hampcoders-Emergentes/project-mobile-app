@@ -166,19 +166,22 @@ class _WorkerRoutesState extends State<_WorkerRoutes> {
     final auth = context.read<WorkerAuthController>();
     return NavigatorPopHandler<Object?>(
       onPopWithResult: (_) => _navigator.currentState?.maybePop(),
-      child: AccountMoreScope(
-        open: () => _dashboard.currentState?.openMore(),
-        child: Navigator(
-          key: _navigator,
-          onGenerateRoute: (_) => MaterialPageRoute<void>(
-            builder: (_) => WorkerMonitoringScreen(
-              key: _dashboard,
-              workerName: widget.worker.fullName,
-              reports: widget.reports,
-              shifts: _shifts,
-              createLeakageAudio: widget.createLeakageAudio,
-              onSignOut: auth.signOut,
-              onSessionEnded: (failure) => auth.signOut(reason: failure),
+      child: RepositoryProvider<WorkerReportRepository>.value(
+        value: widget.reports,
+        child: AccountMoreScope(
+          open: () => _dashboard.currentState?.openMore(),
+          child: Navigator(
+            key: _navigator,
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (_) => WorkerMonitoringScreen(
+                key: _dashboard,
+                workerName: widget.worker.fullName,
+                reports: widget.reports,
+                shifts: _shifts,
+                createLeakageAudio: widget.createLeakageAudio,
+                onSignOut: auth.signOut,
+                onSessionEnded: (failure) => auth.signOut(reason: failure),
+              ),
             ),
           ),
         ),

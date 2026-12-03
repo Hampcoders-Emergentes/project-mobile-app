@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/widgets/account_more.dart';
 import '../../../core/domain/app_failure.dart';
 import '../../../core/theme/worker_notice.dart';
 import '../../worker_emergency/presentation/worker_emergency_screen.dart';
@@ -114,11 +113,6 @@ class _WorkerReportScreenState extends State<WorkerReportScreen> {
         }
       },
       child: Scaffold(
-        bottomNavigationBar: AccountMoreBar.maybeOf(
-          context,
-          enabled: !_submitting,
-        ),
-        floatingActionButton: const WorkerEmergencyButton(),
         appBar: AppBar(title: const Text('Reportar anomalía')),
         body: SafeArea(
           child: Center(
