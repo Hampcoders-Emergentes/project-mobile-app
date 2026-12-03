@@ -33,6 +33,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.44.2'
           cache: true
 
       - name: Decode Firebase config from secrets
@@ -62,7 +63,8 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
-        run: flutter analyze
+        # Infos (e.g. SDK deprecation notices) do not fail the build; errors and warnings do.
+        run: flutter analyze --no-fatal-infos
 
       - name: Test
         run: flutter test

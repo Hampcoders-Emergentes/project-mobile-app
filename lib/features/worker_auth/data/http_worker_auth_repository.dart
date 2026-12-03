@@ -46,7 +46,7 @@ final class HttpWorkerAuthRepository implements WorkerAuthRepository {
       final credentials = WorkerCredentials.fromSignIn(
         apiObject(response.data),
       );
-      return _persistSession(credentials);
+      return await _persistSession(credentials);
     } on DioException catch (error) {
       throw _authFailure(error, signingIn: true);
     }
