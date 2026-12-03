@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -21,8 +22,14 @@ import 'features/worker_reports/data/http_worker_report_repository.dart';
 import 'features/worker_reports/domain/worker_report_repository.dart';
 import 'features/worker_shifts/data/http_worker_shift_repository.dart';
 import 'features/worker_shifts/domain/worker_shift_repository.dart';
+import 'firebase_options.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   final http = Dio(
     BaseOptions(
       baseUrl: const String.fromEnvironment(

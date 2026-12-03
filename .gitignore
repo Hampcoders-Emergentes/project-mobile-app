@@ -52,3 +52,7 @@ app.*.map.json
 .env
 .env.*
 !.env.example
+
+# Firebase config generated per developer (CI decodes it from secrets)
+lib/firebase_options.dart
+android/app/google-services.json
