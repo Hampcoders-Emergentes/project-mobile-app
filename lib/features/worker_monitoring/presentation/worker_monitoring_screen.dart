@@ -205,6 +205,12 @@ class WorkerMonitoringScreenState extends State<WorkerMonitoringScreen> {
     );
   }
 
+  /// Jumps to the Alertas tab (used when a push notification is tapped).
+  void showAlerts() {
+    if (!mounted) return;
+    _selectDestination(_alertsDestination);
+  }
+
   void openMore() {
     if (!mounted) return;
     Navigator.of(context).push<void>(
