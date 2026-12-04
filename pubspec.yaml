@@ -45,6 +45,8 @@ dependencies:
   file_saver: ^0.4.0
   qr_flutter: ^4.1.0
   firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
+  flutter_local_notifications: ^23.0.4
 
 dependency_overrides:
   # signalr_core 1.1.2 pins 2.x, whose web dependency is incompatible with mobile_scanner.
